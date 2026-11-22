@@ -1,0 +1,5 @@
+batch03 independent extract
+extracted 2026-11-19 04:01:59 PT
+zip sha256 c4e8a95e1ebdf3a78f518cc848e2bf3062e220362c30f4e8e5376c57ebc8735b
+zip size 251272 mtime 2026-11-19 03:54:51 PT
+manifest measured sha256 ff52d381c9dce943982194430ed5baa050fa974ad12afd689ea4a8f261290a30 (declared 121c9f93… MISMATCH — recorded, tests still run on matching zip)

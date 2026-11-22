@@ -1,0 +1,133 @@
+===== START check-rule15 2026-11-19 03:55:09 PT cmd: npm run check:rule15 =====
+
+> qa-site-frontend@0.3.3 check:rule15
+> node --import ./scripts/markdown-check-register.mjs scripts/check-rule15.ts
+
+
+— errorMessage 文案（不解析 message）—
+PASS  ERROR_MESSAGES.CANNOT_ACCEPT_OWN_ANSWER
+PASS  errorMessage(CANNOT_ACCEPT_OWN_ANSWER) 用本地文案，忽略服务端 message
+PASS  errorMessage(INVALID_STATE) 用通用文案，不解析 message
+PASS  调用处传入场景文案时展示该文案（草稿）
+PASS  调用处传入场景文案时展示该文案（已关闭）
+PASS  invalidStateMessage 按课程/问题状态选文案
+
+— 不能采纳自己写的回答（第 15 条第 2 款）—
+PASS  提问者不能采纳自己的回答 → 409 CANNOT_ACCEPT_OWN_ANSWER
+PASS  老师不能采纳自己写的回答 → 409 CANNOT_ACCEPT_OWN_ANSWER
+PASS  老师可以把提问者的自答采为最佳答案
+PASS  共同授课老师也不能采自己写的回答
+
+— 草稿课程不能创建内容（第 15 条第 3 款）—
+PASS  新建课程默认为 draft
+PASS  草稿课程提问 → 409 INVALID_STATE
+PASS  草稿课程回答 → 409 INVALID_STATE
+PASS  草稿课程追问 → 409 INVALID_STATE
+PASS  恢复 active 后可以回答
+
+— 已关闭问题不能回答或追问，但仍可采纳（第 15 条第 4、5 款）—
+PASS  已关闭问题回答 → 409 INVALID_STATE
+PASS  已关闭问题追问 → 409 INVALID_STATE
+PASS  已关闭问题在回答下追问 → 409 INVALID_STATE
+PASS  已关闭问题仍可采纳，状态保持 closed
+PASS  已关闭问题仍可取消采纳，状态保持 closed
+
+— 已软删问题 hide/unhide 返回 404；回答和追问对软删项幂等 200（第 15 条第 1 款）—
+PASS  已软删的问题 hide → 404 NOT_FOUND
+PASS  已软删的问题 unhide → 404 NOT_FOUND
+PASS  已软删回答 hide 幂等 200，只写 hiddenAt
+PASS  已软删回答再次 hide 仍 200，hiddenAt 不变
+PASS  已软删回答 unhide 幂等 200，软删仍在
+PASS  已软删追问 hide 幂等 200，只写 hiddenAt
+PASS  已软删追问再次 hide 仍 200
+PASS  已软删追问 unhide 幂等 200，软删仍在
+
+— 规则 15.8：课程状态迁移（禁止改回 draft）—
+PASS  合法迁移：draft→active、active→archived、archived→active
+PASS  同状态 active→active 不算迁移
+PASS  非法：改回 draft、draft→archived
+PASS  状态下拉不提供非法选项
+PASS  errorMessage(INVALID_STATE) 调用处可传入状态迁移文案，不解析 message
+PASS  新建课为 draft
+PASS  draft→archived → 409 INVALID_STATE
+PASS  非法迁移后仍为 draft
+PASS  draft→draft 不算迁移，200
+PASS  draft→active 成功
+PASS  active→draft → 409 INVALID_STATE
+PASS  active→active 成功
+PASS  active→archived 成功
+PASS  归档后改名称 → 409
+PASS  归档后 status: archived 重复提交 → 409
+PASS  归档后 status: active 同时带 name → 409
+PASS  archived→draft → 409
+PASS  归档后数据未变
+PASS  归档后单独 status: active 取消归档成功
+PASS  后台新建亦为 draft
+PASS  后台 draft→archived → 409
+PASS  后台 draft→active 成功
+PASS  后台 active→draft → 409
+PASS  后台 active→archived 成功
+PASS  后台归档后带 name 取消归档 → 409
+PASS  后台单独取消归档成功
+
+— 规则 15.8：关闭 / 重新打开问题 PATCH status —
+PASS  作者关闭：status=closed，不写 editedAt
+PASS  已关闭后再回答 → 409
+PASS  关闭后仍可采纳，状态保持 closed
+PASS  有被采纳回答时重开落为 answered
+PASS  老师可再次只改 status 关闭
+PASS  老师同时改正文和 status → 403
+PASS  被 403 后正文与状态都未变
+PASS  作者可同时改正文和重开，并写入 editedAt；有采纳则 answered
+PASS  无被采纳回答时重开落为 open
+PASS  重复关闭幂等
+PASS  非作者学生关闭 → 403
+PASS  非法 status 值 → 400
+PASS  隐藏期间作者 PATCH status → 409 INVALID_STATE
+PASS  隐藏期间本课老师 PATCH status → 409 INVALID_STATE
+PASS  隐藏期间其他学生 PATCH status → 404
+PASS  隐藏期间非本课成员 PATCH status → 404
+PASS  隐藏问题对外 status 仍为 hidden
+PASS  隐藏期间作者仍可改正文（规则 9.5 其他写操作不受影响）
+PASS  隐藏期间作者同时改正文和 status → 409 INVALID_STATE
+PASS  混入 status 的请求整单不写入，正文仍为隐藏后可改的题干
+PASS  隐藏期间作者仍可回答
+PASS  隐藏期间老师仍可追问
+PASS  隐藏期间老师仍可投票
+PASS  其他学生回答隐藏问题 → 404（规则 9.5）
+PASS  隐藏期间老师仍可采纳他人回答
+PASS  取消隐藏后作者可关闭问题
+PASS  已软删问题改 status → 404
+PASS  归档课程关闭问题 → 409
+
+— 采纳通知：acceptance_changed / acceptance_revoked（api.md §10、§12）—
+PASS  notificationHref 在 clickable=false 时不跳转
+PASS  notificationHref 可点击时跳到问题详情
+PASS  notificationSummary 不可点击只用打码文案
+PASS  notificationSummary 可点击用问题标题，不展示摘录
+PASS  首次采纳：新作者收到 1 条 answer_accepted，entity 指向该回答
+PASS  首次采纳：操作者本人不收到通知
+PASS  写入时 payload 不含标题或摘录快照
+PASS  重复采纳同一回答幂等，不重复发通知
+PASS  改采：新作者收到 answer_accepted
+PASS  改采：原作者收到 acceptance_changed，entity 指向原回答
+PASS  改采：原作者不再另收 acceptance_revoked，操作者不收通知
+PASS  取消采纳：原作者收到 acceptance_revoked
+PASS  取消采纳：操作者老师不收到通知
+PASS  本来就没有采纳时再取消，不发通知
+PASS  作者取消自己被老师采纳的自答：不给自己发 acceptance_revoked
+PASS  读取时现算标题，excerpt 恒为 null，可点击
+PASS  可点击通知跳转到问题页
+PASS  隐藏已采纳回答：原作者收到 acceptance_revoked，操作者不收
+PASS  回答作者仍可查看自己被隐藏回答的通知标题
+PASS  问题隐藏后非提问作者的通知打码且不可点击
+PASS  打码通知不生成跳转链接
+
+— 已归档课程原有逻辑不回退 —
+PASS  归档课程提问 → 409 INVALID_STATE
+PASS  归档课程回答 → 409 INVALID_STATE
+PASS  归档课程追问 → 409 INVALID_STATE
+
+106/106 通过
+All rule 15 checks passed
+===== END check-rule15 exit=0 elapsed=0.782s 2026-11-19 03:55:10 PT =====

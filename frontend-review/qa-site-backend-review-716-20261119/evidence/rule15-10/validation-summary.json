@@ -1,0 +1,35 @@
+{
+  "targeted": {
+    "command": "npm test -- --runTestsByPath test/qa-questions-core.e2e-spec.ts",
+    "runs": 1,
+    "passed": 66,
+    "time_seconds": 17.617
+  },
+  "full": {
+    "command": "npm test",
+    "runs": 1,
+    "suites": 13,
+    "passed": 716,
+    "failed": 0,
+    "skipped": 0,
+    "time_seconds": 94.223
+  },
+  "build": {
+    "command": "npm run build",
+    "runs": 1,
+    "exit": 0
+  },
+  "tsc": {
+    "command": "npx tsc --noEmit -p tsconfig.json",
+    "runs": 1,
+    "exit": 0
+  },
+  "working_directory": "/workspace/dayi-qa/backend",
+  "fixture": {
+    "path": "/workspace/dayi-qa/shared/markdown-image-cases.json",
+    "sha256_before_and_after": "86bf9b24430458329b6db921bbe6bf1978da5bd163032b9200b573c5438b28d8",
+    "case_count": 127,
+    "shared_suite": "PASS; 127 parameterized cases plus 1 schema test; no skipped suites/tests in full summary"
+  },
+  "historical_caveat": "711 fixed twin-package acceptance is prior-version acceptance, not incremental validation. No triple/concurrent validation for 716."
+}

@@ -1,0 +1,9 @@
+{
+  "fixture_path": "/workspace/dayi-qa/shared/markdown-image-cases.json",
+  "fixture_sha256_before": "86bf9b24430458329b6db921bbe6bf1978da5bd163032b9200b573c5438b28d8",
+  "fixture_cases": 127,
+  "main711_sha256": "6e6aa049d09f0bf87cf5a5a6f7c0419cc39e0e480cdb1309426f33d5bc3013b2",
+  "supplement711_sha256": "93f70ecab1f292e04d50f9e219a3ced5acf5f38ea3ec5d3e9a72408a7012d361",
+  "unchanged_business_source_files": 70,
+  "rule_sha256": "195d269a2e996969e675f077f541e1d1e7ce73a238752fc7ee510831dd584fc8"
+}

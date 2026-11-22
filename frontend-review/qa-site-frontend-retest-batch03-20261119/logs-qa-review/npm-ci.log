@@ -1,0 +1,15 @@
+===== START npm ci 2026-11-19 04:02:21 PT =====
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 516 packages, and audited 517 packages in 6s
+
+280 packages are looking for funding
+  run `npm fund` for details
+
+7 moderate severity vulnerabilities
+
+To address all issues, run:
+  npm audit fix
+
+Run `npm audit` for details.
+===== END npm ci exit=0 elapsed=6.595s 2026-11-19 04:02:28 PT =====

@@ -1,0 +1,46 @@
+
+> dayi-qa-backend@1.0.0 test
+> jest --runInBand --runTestsByPath test/qa-state.e2e-spec.ts
+
+PostgreSQL 已启动，端口 5432
+warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+For more information, see: https://pris.ly/prisma-config
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "qa_site_test_run_190298_287a8e20", schema "public" at "127.0.0.1:5432"
+
+2 migrations found in prisma/migrations
+
+Applying migration `20261110000000_init`
+Applying migration `20261111000000_questions_hidden_at`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261110000000_init/
+    └─ migration.sql
+  └─ 20261111000000_questions_hidden_at/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+PASS test/qa-state.e2e-spec.ts (6.185 s)
+  问答状态、计数、采纳与并发正式验收
+    ✓ 规则15.2：提问者、老师不能采纳自己；老师可以采提问者自答 (437 ms)
+    ✓ 采纳幂等、改采与取消；新旧作者均收到通知，重复不发；closed始终保持closed (345 ms)
+    ✓ 已采纳回答hide自动取消：closed保持closed，恢复不重新采纳；作者锁定编辑/删除 (323 ms)
+    ✓ 已采纳回答delete自动取消：closed保持closed，恢复不重新采纳；作者锁定编辑/删除 (365 ms)
+    ✓ 不可采纳隐藏/软删回答，不能采纳其他问题的回答 (308 ms)
+    ✓ 规则15.1：问题已软删hide/unhide404；前台恢复只清软删，后台一次清两状态；后台列表权限 (321 ms)
+    ✓ 归档问题管理动作409；后台取消归档后恢复可写，且不扩展归档字段编辑 (324 ms)
+    ✓ 计数：直属追问+有效回答下有效追问；回答失效期间其下追问变动只改回答计数，恢复时补回 (408 ms)
+    ✓ 并发隐藏/删除/恢复同回答与追问：每一轮明细重算一致，不重复扣减或出现负数 (508 ms)
+    ✓ 问题与回答点赞并发PUT/DELETE幂等，不能赞自己；官方标识可取消，不等于采纳且不发通知 (491 ms)
+    ✓ 并发置顶上限3、取消置顶释放；并发采纳最终只有一条 (347 ms)
+    ✓ 我的问题/回答只返回仍在籍课程，退出后不再出现 (290 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       12 passed, 12 total
+Snapshots:   0 total
+Time:        6.221 s
+Ran all test suites within paths "test/qa-state.e2e-spec.ts".

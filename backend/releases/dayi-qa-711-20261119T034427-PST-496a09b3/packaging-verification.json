@@ -1,0 +1,14 @@
+{
+  "actual_tar_member_list": "archive-list.txt",
+  "archive_regular_files": 124,
+  "credential_signature_scan": "PASS",
+  "deterministic_double_generation_equal": true,
+  "input_hashes_unchanged": true,
+  "prd_snapshot_hash_equal": true,
+  "sha256": "6e6aa049d09f0bf87cf5a5a6f7c0419cc39e0e480cdb1309426f33d5bc3013b2",
+  "source_files": 114,
+  "status": "PASS",
+  "symlinks": 0,
+  "tar_member_and_permission_checks": "PASS",
+  "total_input_files": 120
+}

@@ -1,0 +1,132 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+html, body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+img, video, svg, canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+.md-viewer pre,
+.md-viewer table,
+.w-md-editor {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+
+:root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Menlo", "Consolas", monospace;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  min-height: 100%;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+/* Markdown 渲染（KaTeX 公式 + GFM） */
+.md-viewer {
+  line-height: 1.7;
+  word-break: break-word;
+}
+.md-viewer p {
+  margin: 0.5rem 0;
+}
+.md-viewer h1,
+.md-viewer h2,
+.md-viewer h3,
+.md-viewer h4 {
+  margin: 1rem 0 0.5rem;
+  font-weight: 650;
+  color: #0f172a;
+}
+.md-viewer h1 { font-size: 1.35rem; }
+.md-viewer h2 { font-size: 1.2rem; }
+.md-viewer h3 { font-size: 1.05rem; }
+.md-viewer ul,
+.md-viewer ol {
+  margin: 0.5rem 0;
+  padding-left: 1.25rem;
+}
+.md-viewer ul { list-style: disc; }
+.md-viewer ol { list-style: decimal; }
+.md-viewer li { margin: 0.15rem 0; }
+.md-viewer a {
+  color: #1d4ed8;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.md-viewer blockquote {
+  margin: 0.75rem 0;
+  border-left: 3px solid #c7d2fe;
+  padding-left: 0.75rem;
+  color: #475569;
+}
+.md-viewer pre {
+  margin: 0.75rem 0;
+  overflow-x: auto;
+  border-radius: 0.5rem;
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 0.85rem 1rem;
+  font-size: 0.85rem;
+}
+.md-viewer code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+.md-viewer :not(pre) > code {
+  border-radius: 0.25rem;
+  background: #f1f5f9;
+  padding: 0.1rem 0.3rem;
+  color: #be123c;
+}
+.md-viewer table {
+  width: 100%;
+  margin: 0.75rem 0;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.md-viewer th,
+.md-viewer td {
+  border: 1px solid #e2e8f0;
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+}
+.md-viewer th { background: #f8fafc; }
+.md-viewer .katex-display {
+  margin: 0.85rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* @uiw/react-md-editor 在 Tailwind preflight 下的补丁 */
+.w-md-editor {
+  border-radius: 0.75rem !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: none !important;
+}
+.w-md-editor-text-pre,
+.w-md-editor-text-input,
+.w-md-editor-text {
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+}

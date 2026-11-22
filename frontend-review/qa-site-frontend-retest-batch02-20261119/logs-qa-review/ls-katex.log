@@ -1,0 +1,10 @@
+===== START ls-katex 2026-11-19 03:55:20 PT cmd: npm ls katex --all =====
+qa-site-frontend@0.3.3 /workspace/dayi-qa/frontend-review/qa-site-frontend-retest-batch02-20261119/qa-site-frontend
+├── katex@0.19.1
+├─┬ rehype-katex@7.0.1
+│ └── katex@0.19.1 deduped
+└─┬ remark-math@6.0.0
+  └─┬ micromark-extension-math@3.1.0
+    └── katex@0.19.1 deduped
+
+===== END ls-katex exit=0 elapsed=0.414s 2026-11-19 03:55:21 PT =====

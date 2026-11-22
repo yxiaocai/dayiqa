@@ -1,0 +1,51 @@
+{
+  "name": "qa-site-frontend",
+  "version": "0.3.3",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "check:markdown": "node --import ./scripts/markdown-check-register.mjs scripts/check-markdown.ts",
+    "check:katex": "node --import ./scripts/markdown-check-register.mjs scripts/check-katex.ts",
+    "check": "npm run check:markdown && npm run check:katex && npm run check:moderation",
+    "check:moderation": "node --import ./scripts/markdown-check-register.mjs scripts/check-moderation.ts"
+  },
+  "dependencies": {
+    "@uiw/react-md-editor": "^4.2.3",
+    "clsx": "^2.1.1",
+    "highlight.js": "^11.12.0",
+    "katex": "0.19.1",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-markdown": "^10.1.0",
+    "rehype-highlight": "^7.0.2",
+    "rehype-katex": "^7.0.1",
+    "rehype-sanitize": "^6.0.0",
+    "remark-gfm": "4.0.1",
+    "remark-math": "6.0.0",
+    "remark-parse": "11.0.0",
+    "unified": "11.0.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/hast": "^3.0.4",
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  },
+  "description": "师生答疑网站前端v0.3.3（Next.js App Router + React + TypeScript + Tailwind）",
+  "engines": {
+    "node": ">=20"
+  },
+  "overrides": {
+    "katex": "$katex"
+  }
+}

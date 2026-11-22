@@ -1,0 +1,80 @@
+===== START check-notify-search 2026-11-19 03:55:10 PT cmd: npm run check:notify-search =====
+
+> qa-site-frontend@0.3.3 check:notify-search
+> node --import ./scripts/markdown-check-register.mjs scripts/check-notify-search.ts
+
+
+— 采纳隐藏/软删回答：可见 409，不可见优先 404（api.md 第 18 项）—
+PASS  老师采纳可见的隐藏回答 → 409 INVALID_STATE
+PASS  提问者采纳不可见的隐藏回答 → 404（避免泄露）
+PASS  404/409 不携带回答正文
+PASS  其他学生采纳隐藏回答 → 404
+PASS  老师采纳可见的软删回答 → 409 INVALID_STATE
+PASS  提问者采纳不可见的软删回答 → 404
+PASS  其他学生采纳软删回答 → 404
+
+— DELETE /answers/:id 软删、计数、取消采纳与通知 —
+PASS  创建后回答计数为 2
+PASS  作者删除未采纳回答后计数减一
+PASS  默认列表不再出现已软删回答
+PASS  老师 includeDeleted 可见软删回答
+PASS  作者删除已采纳回答 → 403 ANSWER_LOCKED
+PASS  锁定后仍保持采纳
+PASS  errorMessage(ANSWER_LOCKED) 不解析服务端 message
+PASS  老师删除已采纳回答：自动取消采纳并给原作者 acceptance_revoked，entityId 为该回答
+PASS  老师删除后问题不再处于已采纳
+PASS  删除后计数再减一
+PASS  重复软删幂等，不重复发通知、计数不变
+PASS  其他学生删除他人回答 → 403
+PASS  非本课成员删除 → 404
+PASS  归档课程删除回答 → 409
+
+— 改采 entityId：acceptance_changed 指原回答，answer_accepted 指新回答 —
+PASS  answer_accepted.entityId 为新回答
+PASS  acceptance_changed.entityId 为原回答
+
+— new_comment 接收人、去重、不通知自己 —
+PASS  问题上追问：通知全部未软删回答作者和提问者，不通知自己
+PASS  同一人只一条
+PASS  回答下追问：通知该回答作者和提问者，不通知自己、不群发老师
+PASS  提问者追问自己的问题：只通知回答作者，不通知自己
+
+— 退课/被移出与隐藏/软删的通知打码，list 与 markRead 一致 —
+PASS  在籍时可点击并显示标题
+PASS  主动退出后旧通知打码为不可访问且不可点击
+PASS  list 与 markRead 打码一致（退出）
+PASS  被老师移出时写入 1 条 member_removed，主动退出路径不在此断言
+PASS  member_removed 自始通用文案、不可点击、无问题标题
+PASS  被移出后旧通知文案为「你已被移出课程」且不可点击
+PASS  list 与 markRead 打码一致（被移出）
+PASS  问题软删后回答作者的通知打码（作者对学生前台不可见）
+PASS  问题软删后本课老师通知仍可点击并保留标题
+
+— 学生侧匿名作者不得泄露 id/姓名 —
+PASS  其他学生看匿名问题详情：作者打码
+PASS  详情 JSON 不含匿名作者 id/姓名/邮箱
+PASS  本课老师前台可见匿名提问真名
+PASS  作者本人可见自己的匿名提问并带标记
+PASS  学生搜索匿名题不泄露作者，且不含 body
+
+— 搜索范围、过滤、分页、参数与错误（api.md §14）—
+PASS  空关键词 → 400 INVALID_STATE
+PASS  未加入的 courseId → 404
+PASS  不传 courseId 只搜已加入/任教课程
+PASS  无结果返回空列表且 total=0
+PASS  其他学生默认搜索不到他人隐藏问题
+PASS  作者可搜到自己的隐藏问题
+PASS  本课老师可搜到隐藏问题，仍不含 body
+PASS  默认搜索不含软删（老师也不含）
+PASS  后台搜索可含隐藏且作者真名可见
+PASS  后台默认搜索不含软删
+PASS  后台 includeDeleted 可搜到软删
+PASS  非管理员调用后台搜索 → 404
+PASS  % _ \ 按字面匹配
+PASS  分页 pageSize=1 时两页不同且 total 覆盖全部
+PASS  仅标题命中时 snippet 取正文开头且为纯文本
+PASS  管理员前台搜索越不出未加入课程
+
+57/57 通过
+All notify/search checks passed
+===== END check-notify-search exit=0 elapsed=0.723s 2026-11-19 03:55:11 PT =====

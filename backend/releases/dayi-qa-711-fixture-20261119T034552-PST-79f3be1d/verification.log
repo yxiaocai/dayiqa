@@ -1,0 +1,7 @@
+PASS: source JSON structure and 127 unique cases
+PASS: source hash before/after equals archived snapshot hash
+PASS: deterministic archive double generation identical
+PASS: tar exact allowlist and regular-file types; no symlinks
+PASS: original frozen batch hashes and permissions unchanged
+NOT PROVEN: fixture identity at historical 711 run
+NOT RUN: npm tests/build

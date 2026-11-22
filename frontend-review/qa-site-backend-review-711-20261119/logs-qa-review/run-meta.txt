@@ -1,0 +1,19 @@
+=== 711 independent run metadata ===
+start: 2026-11-19 03:48:31 PST
+cwd: /workspace/dayi-qa/frontend-review/qa-site-backend-review-711-20261119/backend
+SKIP_LOCAL_PG=1
+QA_TEST_SHARED_DB=<unset>
+QA_TEST_KEEP_DB=<unset>
+MARKDOWN_CASES_FILE=/workspace/dayi-qa/frontend-review/qa-site-backend-review-711-20261119/shared/markdown-image-cases.json
+fixture sha256: 86bf9b24430458329b6db921bbe6bf1978da5bd163032b9200b573c5438b28d8  /workspace/dayi-qa/frontend-review/qa-site-backend-review-711-20261119/shared/markdown-image-cases.json
+--- dbs before state ---
+   datname    
+--------------
+ qa_site
+ qa_site_test
+(2 rows)
+
+STATE_EXIT=0
+FULL_EXIT=0
+BUILD_EXIT=0
+TSC_EXIT=0

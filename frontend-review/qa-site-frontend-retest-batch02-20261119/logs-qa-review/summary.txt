@@ -1,0 +1,28 @@
+===== START check-markdown 2026-11-19 03:55:06 PT cmd: npm run check:markdown =====
+===== END check-markdown exit=0 elapsed=1.863s 2026-11-19 03:55:08 PT =====
+===== START check-katex 2026-11-19 03:55:08 PT cmd: npm run check:katex =====
+===== END check-katex exit=0 elapsed=0.992s 2026-11-19 03:55:09 PT =====
+===== START check-moderation 2026-11-19 03:55:09 PT cmd: npm run check:moderation =====
+===== END check-moderation exit=0 elapsed=0.730s 2026-11-19 03:55:09 PT =====
+===== START check-rule15 2026-11-19 03:55:09 PT cmd: npm run check:rule15 =====
+===== END check-rule15 exit=0 elapsed=0.782s 2026-11-19 03:55:10 PT =====
+===== START check-notify-search 2026-11-19 03:55:10 PT cmd: npm run check:notify-search =====
+===== END check-notify-search exit=0 elapsed=0.723s 2026-11-19 03:55:11 PT =====
+===== START check 2026-11-19 03:55:11 PT cmd: npm run check =====
+===== END check exit=0 elapsed=5.247s 2026-11-19 03:55:16 PT =====
+===== START lint 2026-11-19 03:55:16 PT cmd: npm run lint =====
+===== END lint exit=0 elapsed=4.165s 2026-11-19 03:55:20 PT =====
+===== START ls-katex 2026-11-19 03:55:20 PT cmd: npm ls katex --all =====
+===== END ls-katex exit=0 elapsed=0.414s 2026-11-19 03:55:21 PT =====
+===== START build 2026-11-19 03:55:21 PT cmd: npm run build =====
+===== END build exit=0 elapsed=8.089s 2026-11-19 03:55:29 PT =====
+======= ALL CODES ======
+check-markdown exit=0 elapsed=1.863s
+check-katex exit=0 elapsed=0.992s
+check-moderation exit=0 elapsed=0.730s
+check-rule15 exit=0 elapsed=0.782s
+check-notify-search exit=0 elapsed=0.723s
+check exit=0 elapsed=5.247s
+lint exit=0 elapsed=4.165s
+ls-katex exit=0 elapsed=0.414s
+build exit=0 elapsed=8.089s

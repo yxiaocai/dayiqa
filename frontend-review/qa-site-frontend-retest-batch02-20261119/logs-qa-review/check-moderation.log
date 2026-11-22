@@ -1,0 +1,154 @@
+===== START check-moderation 2026-11-19 03:55:09 PT cmd: npm run check:moderation =====
+
+> qa-site-frontend@0.3.3 check:moderation
+> node --import ./scripts/markdown-check-register.mjs scripts/check-moderation.ts
+
+PASS  种子：q-001 已有采纳回答 a-001
+
+— 权限（api.md 7.2：非成员 404、本课学生 403）—
+PASS  非本课成员的老师 hideAnswer → 404 NOT_FOUND
+PASS  管理员走前台 hideAnswer → 404 NOT_FOUND
+PASS  本课学生 hideAnswer → 403 FORBIDDEN
+PASS  本课学生 restoreAnswer → 403 FORBIDDEN
+PASS  非本课成员 hideComment → 404 NOT_FOUND
+PASS  本课学生 hideComment → 403 FORBIDDEN
+PASS  本课学生 restoreComment → 403 FORBIDDEN
+PASS  不存在的回答 → 404
+
+— 隐藏已采纳回答（先取消采纳，补发通知）—
+PASS  共同授课老师隐藏成功，hiddenAt 非空
+PASS  取消采纳：问题 acceptedAnswerId 为空、hasAcceptedAnswer=false、状态回到 open
+PASS  返回的回答 isAccepted=false
+PASS  补发 1 条 acceptance_revoked 通知给原回答作者
+PASS  再次 hide 幂等 200，不重复补发通知
+
+— 可见性 —
+PASS  学生 u-li 看不到被隐藏的回答
+PASS  学生 u-chen 看不到被隐藏的回答
+PASS  老师看得到被隐藏的回答，且带 hiddenAt
+PASS  作者 u-zhang 仍看得到自己被隐藏的回答（api.md 第 7 节）
+PASS  其他学生 u-li 看不到 a-002
+PASS  已隐藏的回答不能被采纳 → 409 INVALID_STATE
+PASS  取消隐藏 a-002 成功且幂等
+PASS  取消隐藏不会自动恢复采纳
+PASS  取消隐藏后学生又能看到 a-001
+
+— 追问 —
+PASS  老师隐藏追问成功，hiddenAt 非空
+PASS  再次 hide 追问幂等
+PASS  其他学生看不到被隐藏的追问
+PASS  追问作者 u-li 看得到
+PASS  老师看得到且带 hiddenAt
+PASS  取消隐藏追问成功且幂等
+PASS  取消隐藏后学生又能看到
+
+— restore（从软删恢复）—
+PASS  软删回答不在默认列表（老师也不在）
+PASS  教师管理入口（includeDeleted）可见
+PASS  学生 includeDeleted → 403 FORBIDDEN（回答列表）
+PASS  非本课成员 includeDeleted → 404 NOT_FOUND（回答列表）
+PASS  includeDeleted 返回的软删回答带 deletedAt，正文照常返回
+PASS  restoreAnswer 成功，deletedAt 清空
+PASS  restoreAnswer 幂等（未软删再 restore 返回 200）
+PASS  软删追问不在默认列表
+PASS  restoreComment 成功
+
+— 计数口径（规则 v1.0.7 第 8 条）：只统计未隐藏且未软删，所有查看者数字相同 —
+PASS  基线：q-001 answerCount=2、commentCount=2，a-001.commentCount=2
+PASS  隐藏回答：列表 answerCount 减一（2→1）
+PASS  学生、老师、作者看到的数字相同，列表与详情一致
+PASS  老师在详情页仍看得到被隐藏的回答（计数与可见性互不影响）
+PASS  重复 hide 不重复扣减
+PASS  unhide 加一且重复 unhide 不重复加（回到 2,2）
+PASS  隐藏有 2 条追问的回答：问题 commentCount 同步扣掉其下追问（2,2→1,0）
+PASS  回答自身 commentCount 仍只统计它下面的追问（=2）
+PASS  取消隐藏回答：计数恢复（2,2），且不会自动恢复采纳
+PASS  隐藏回答下的追问：问题 commentCount 与回答 commentCount 各减一
+PASS  重复 hideComment 不重复扣减
+PASS  unhideComment 恢复
+PASS  既隐藏又软删：只计一次扣减（仍为 1）
+PASS  只解除隐藏、仍软删：不计入（仍为 1）
+PASS  再解除软删：计入（2,2）
+PASS  软删追问：读取时即不计入（2,1），回答 commentCount=1
+PASS  restoreComment 后计入（2,2）
+PASS  新建回答 answerCount +1（3）
+PASS  新建回答下追问：问题与回答 commentCount 各 +1（3,3）
+PASS  隐藏新建的追问与回答后回到（2,2）
+PASS  问题下直接追问计入问题 commentCount（2,3），不影响回答计数
+PASS  隐藏问题下的追问后（2,2）
+PASS  后台 stats.answerCount 与问题计数同一口径：隐藏后减一
+PASS  后台 restore 清除隐藏与软删并计入（2,2；stats 恢复）
+PASS  后台 restoreComment 计入（2,2）
+PASS  所有计数均 >= 0
+
+— includeDeleted（规则 v1.0.7 第 10 条）—
+PASS  学生 includeDeleted → 403（追问列表）
+PASS  非本课成员 includeDeleted → 404（追问列表）
+PASS  学生 includeDeleted → 403（问题列表）
+PASS  非本课成员 includeDeleted → 404（问题列表）
+PASS  老师 includeDeleted 看到软删追问，带 deletedAt 与正文
+PASS  默认列表仍不含软删追问
+PASS  includeDeleted 不影响计数（软删追问期间仍为 2,1，与是否 includeDeleted 无关）
+PASS  restore 后回到默认列表与计数（2,2）
+
+— 已隐藏的问题（规则 v1.0.7 第 9 条第 5 点）—
+PASS  老师隐藏问题成功
+PASS  其他学生 zhang 打开隐藏问题 → 404
+PASS  其他学生 zhang 回答隐藏问题 → 404
+PASS  其他学生 zhang 追问隐藏问题 → 404
+PASS  其他学生 zhang 点赞隐藏问题 → 404
+PASS  其他学生 zhang 读取隐藏问题的回答列表 → 404
+PASS  其他学生 zhang 读取隐藏问题的追问列表 → 404
+PASS  其他学生 chen 打开隐藏问题 → 404
+PASS  其他学生 chen 回答隐藏问题 → 404
+PASS  其他学生 chen 追问隐藏问题 → 404
+PASS  其他学生 chen 点赞隐藏问题 → 404
+PASS  其他学生 chen 读取隐藏问题的回答列表 → 404
+PASS  其他学生 chen 读取隐藏问题的追问列表 → 404
+PASS  其他学生的问题列表不含隐藏问题
+PASS  作者与老师的列表含隐藏问题
+PASS  作者可打开隐藏问题并回答（作者可操作）
+PASS  老师可打开、回答隐藏问题
+PASS  重复 hide 问题幂等
+PASS  取消隐藏还原隐藏前状态（closed）
+PASS  取消隐藏后其他学生又能打开
+
+— 已软删的问题（第 9 条第 5、2 点，第 10 条）—
+PASS  软删成功，带 deletedAt
+PASS  学生打开已软删问题 → 404
+PASS  作者打开已软删问题 → 404
+PASS  非本课成员打开已软删问题 → 404
+PASS  本课老师可通过详情打开已软删问题，带 deletedAt 与正文
+PASS  默认问题列表不含软删问题（老师也不含）
+PASS  includeDeleted 问题列表（老师）含软删问题且带 deletedAt
+PASS  已软删问题：老师回答 → 404
+PASS  已软删问题：老师追问 → 404
+PASS  已软删问题：学生回答 → 404
+PASS  已软删问题：学生点赞 → 404
+PASS  已软删问题：老师置顶 → 404
+PASS  已软删问题：老师隐藏 → 404
+PASS  已软删问题：老师取消隐藏 → 404
+PASS  已软删问题：老师再次软删 → 404
+PASS  已软删问题：作者编辑 → 404
+PASS  已软删问题：老师采纳 → 404
+PASS  学生恢复已软删问题 → 403
+PASS  非本课成员恢复 → 404
+PASS  老师读取已软删问题的回答/追问列表可用（includeDeleted）
+PASS  老师恢复：deletedAt 清空，学生又能打开
+PASS  对未软删的问题再 restore 幂等
+PASS  老师 restore 只清软删，隐藏仍在
+PASS  软删状态下 unhide 返回 404（写操作）
+PASS  unhide 只清隐藏
+PASS  后台 restore 一次清除隐藏与软删
+
+— 归档课程 409 INVALID_STATE —
+PASS  归档课程 hideAnswer → 409
+PASS  归档课程 unhideAnswer → 409
+PASS  归档课程 restoreAnswer → 409
+PASS  归档课程 hideComment → 409
+PASS  归档课程 unhideComment → 409
+PASS  归档课程 restoreComment → 409
+
+125/125 通过
+All moderation checks passed
+===== END check-moderation exit=0 elapsed=0.730s 2026-11-19 03:55:09 PT =====

@@ -1,0 +1,183 @@
+===== START check-markdown 2026-11-19 03:55:06 PT cmd: npm run check:markdown =====
+
+> qa-site-frontend@0.3.3 check:markdown
+> node --import ./scripts/markdown-check-register.mjs scripts/check-markdown.ts
+
+样例文件: /workspace/dayi-qa/shared/markdown-image-cases.json
+hasExternalImages（mdast）: 127 个样例
+PASS  fence-backtick-img  reject=false
+PASS  fence-backtick-lang-html-img  reject=false
+PASS  fence-tilde-img  reject=false
+PASS  fence-unclosed-backtick  reject=false
+PASS  fence-unclosed-tilde  reject=false
+PASS  fence-longer-closing  reject=false
+PASS  indented-code-spaces  reject=false
+PASS  indented-code-tab  reject=false
+PASS  inline-code-image  reject=false
+PASS  inline-code-html-img  reject=false
+PASS  inline-code-double-backtick  reject=false
+PASS  image-https  reject=true
+PASS  image-http  reject=true
+PASS  image-https-uppercase-scheme  reject=true
+PASS  image-protocol-relative  reject=true
+PASS  image-data-uri  reject=true
+PASS  image-relative-path  reject=true
+PASS  image-empty-url  reject=true
+PASS  image-with-title  reject=true
+PASS  image-inside-link  reject=true
+PASS  image-in-blockquote  reject=true
+PASS  image-in-list  reject=true
+PASS  image-after-closed-fence  reject=true
+PASS  image-after-inline-code  reject=true
+PASS  image-after-math  reject=true
+PASS  image-attachment  reject=false
+PASS  image-attachment-with-text  reject=false
+PASS  image-reference-https-def  reject=true
+PASS  image-reference-attachment-def  reject=true
+PASS  image-reference-undefined  reject=true
+PASS  image-reference-collapsed  reject=true
+PASS  image-reference-shortcut  reject=true
+PASS  image-reference-in-fence  reject=false
+PASS  html-img-block  reject=true
+PASS  html-img-inline  reject=true
+PASS  html-img-in-fence  reject=false
+PASS  html-img-in-inline-code  reject=false
+PASS  html-picture-block  reject=true
+PASS  html-picture-inline  reject=true
+PASS  html-picture-in-fence  reject=false
+PASS  html-picture-in-inline-code  reject=false
+PASS  html-source-block  reject=true
+PASS  html-source-inline  reject=true
+PASS  html-source-in-fence  reject=false
+PASS  html-source-in-inline-code  reject=false
+PASS  html-svg-block  reject=true
+PASS  html-svg-inline  reject=true
+PASS  html-svg-in-fence  reject=false
+PASS  html-svg-in-inline-code  reject=false
+PASS  html-img-uppercase  reject=true
+PASS  html-img-mixedcase-inline  reject=true
+PASS  html-svg-uppercase  reject=true
+PASS  html-img-relative-src  reject=true
+PASS  html-img-attachment-src  reject=true
+PASS  html-img-in-indented-code  reject=false
+PASS  html-img-in-blockquote  reject=true
+PASS  html-other-tags  reject=false
+PASS  link-plain  reject=false
+PASS  link-autolink  reject=false
+PASS  link-gfm-bare  reject=false
+PASS  link-reference  reject=false
+PASS  link-to-image-file  reject=false
+PASS  text-exclaim-brackets  reject=true
+PASS  text-escaped-image  reject=false
+PASS  text-empty  reject=false
+PASS  text-plain  reject=false
+PASS  tagname-sourced-not-source-block  reject=false
+PASS  tagname-sourced-not-source-inline  reject=false
+PASS  tagname-imgx-not-img  reject=false
+PASS  tagname-pictures-not-picture  reject=false
+PASS  tagname-svg-slash-onload  reject=true
+PASS  tagname-img-newline-attr  reject=true
+PASS  tagname-img-at-eof  reject=true
+PASS  tagname-img-at-eof-after-block  reject=true
+PASS  tagname-space-after-lt  reject=true
+PASS  tagname-img-self-closing  reject=true
+PASS  tagname-img-in-inline-code-eof  reject=false
+PASS  tagname-img-in-fence-eof  reject=false
+PASS  math-inline-image  reject=true
+PASS  math-block-image  reject=true
+PASS  math-currency-evil  reject=true
+PASS  math-image-reference  reject=true
+PASS  math-image-shortcut  reject=true
+PASS  math-html-image-tag  reject=true
+PASS  math-html-img  reject=true
+PASS  math-block-html-svg  reject=true
+PASS  math-image-attachment  reject=false
+PASS  math-image-nonattachment-lookalike  reject=true
+PASS  math-plain-lt  reject=false
+PASS  math-plain-lt-spaces  reject=false
+PASS  math-plain-frac  reject=false
+PASS  math-plain-power  reject=false
+PASS  math-plain-link-like  reject=false
+PASS  math-block-plain  reject=false
+PASS  math-includegraphics-command  reject=false
+PASS  math-currency-plain  reject=false
+PASS  html-image-block  reject=true
+PASS  html-image-inline  reject=true
+PASS  html-image-in-fence  reject=false
+PASS  html-image-in-inline-code  reject=false
+PASS  html-image-uppercase  reject=true
+PASS  tagname-imagery-not-image  reject=false
+PASS  image-attachment-uppercase-scheme  reject=true
+PASS  math-inner-code-image-syntax  reject=true
+PASS  image-reference-undefined-collapsed  reject=true
+PASS  image-reference-undefined-shortcut  reject=true
+PASS  image-reference-undefined-split-text  reject=true
+PASS  image-reference-collapsed-attachment-def  reject=true
+PASS  image-reference-shortcut-attachment-def  reject=true
+PASS  image-reference-undefined-inline-code  reject=false
+PASS  image-reference-undefined-in-fence  reject=false
+PASS  math-image-reference-collapsed-undefined  reject=true
+PASS  math-image-reference-collapsed-defined  reject=true
+PASS  math-image-reference-shortcut-defined  reject=true
+PASS  math-image-reference-attachment-def  reject=true
+PASS  math-texttt-image  reject=true
+PASS  link-inline-plain  reject=false
+PASS  link-shortcut-reference  reject=false
+PASS  link-collapsed-reference  reject=false
+PASS  link-reference-undefined  reject=false
+PASS  bang-followed-by-text  reject=false
+PASS  bang-then-space-link  reject=false
+PASS  image-attachment-inline  reject=false
+PASS  text-escaped-image-reference  reject=false
+PASS  text-double-backslash-image  reject=true
+PASS  math-image-reference-shortcut-attachment-def  reject=true
+PASS  text-exclaim-space-brackets  reject=false
+
+MarkdownViewer 渲染（不得出现真实 <img>）：
+  123/123 通过
+PASS  围栏内 <img> 渲染为转义文本
+
+MarkdownViewer：公式绕过与解析失败：
+PASS  「花了 $5 …」：无 <img，任何属性不含 evil
+PASS  「花了 $5 …」提交校验会拒绝
+PASS  无效公式 "$\\frac{![](http://evil/x.png)$"：只显示源码纯文本，无 <img
+PASS  无效公式 "$$\n\\frac{ ![](http://evil/x.png)\n$$"：只显示源码纯文本，无 <img
+
+MarkdownViewer：被禁 HTML 标签不渲染：
+PASS  <img> 不渲染: "<img src=\"https://evil/x.png\" href=\"https://evil/x.png\"
+PASS  <img> 不渲染: "前 <img src=x> 后"
+PASS  <img> 不渲染: "<IMG\n src=x></IMG>"
+PASS  <img> 不渲染: "<picture><source srcset=\"https://evil/x.webp\"><img src=\"
+PASS  <picture> 不渲染: "<picture src=\"https://evil/x.png\" href=\"https://evil/x.p
+PASS  <picture> 不渲染: "前 <picture src=x> 后"
+PASS  <picture> 不渲染: "<PICTURE\n src=x></PICTURE>"
+PASS  <picture> 不渲染: "<picture><source srcset=\"https://evil/x.webp\"><img src=\"
+PASS  <source> 不渲染: "<source src=\"https://evil/x.png\" href=\"https://evil/x.pn
+PASS  <source> 不渲染: "前 <source src=x> 后"
+PASS  <source> 不渲染: "<SOURCE\n src=x></SOURCE>"
+PASS  <source> 不渲染: "<picture><source srcset=\"https://evil/x.webp\"><img src=\"
+PASS  <svg> 不渲染: "<svg src=\"https://evil/x.png\" href=\"https://evil/x.png\"
+PASS  <svg> 不渲染: "前 <svg src=x> 后"
+PASS  <svg> 不渲染: "<SVG\n src=x></SVG>"
+PASS  <svg> 不渲染: "<picture><source srcset=\"https://evil/x.webp\"><img src=\"
+PASS  <image> 不渲染: "<image src=\"https://evil/x.png\" href=\"https://evil/x.png
+PASS  <image> 不渲染: "前 <image src=x> 后"
+PASS  <image> 不渲染: "<IMAGE\n src=x></IMAGE>"
+PASS  <image> 不渲染: "<picture><source srcset=\"https://evil/x.webp\"><img src=\"
+PASS  errorMessage(ATTACHMENT_INVALID) = 附件无效，请重新上传
+PASS  errorMessage(INVITE_CODE_INVALID) = 邀请码无效或已过期
+PASS  errorMessage(IMAGE_REFERENCE_HINT) = 正文含有引用式图片写法（如 ![文字] 或 ![文字][ref]），不允许使用。如果这里的「!」不是要插图，请把 ! 换成全角「！」、在 ! 和 [ 之间加空格，或写成 \!；如需插图，请上传图片后插入。
+PASS  errorMessage(IMAGE_UPLOAD_HINT) = 正文不能包含外链图片、data: 图片或图片类 HTML 标签，请上传图片后插入。
+PASS  errorMessage(IMAGE_UPLOAD_HINT) = 正文不能包含外链图片、data: 图片或图片类 HTML 标签，请上传图片后插入。
+PASS  errorMessage(IMAGE_UPLOAD_HINT) = 正文不能包含外链图片、data: 图片或图片类 HTML 标签，请上传图片后插入。
+PASS  errorMessage(EXTERNAL_IMAGE_NOT_ALLOWED) = 正文不能包含外链图片，请先上传后再用 attachment:// 引用。
+PASS  errorMessage(IMAGE_REFERENCE_HINT) = 正文含有引用式图片写法（如 ![文字] 或 ![文字][ref]），不允许使用。如果这里的「!」不是要插图，请把 ! 换成全角「！」、在 ! 和 [ 之间加空格，或写成 \!；如需插图，请上传图片后插入。
+PASS  errorMessage(IMAGE_REFERENCE_HINT) = 正文含有引用式图片写法（如 ![文字] 或 ![文字][ref]），不允许使用。如果这里的「!」不是要插图，请把 ! 换成全角「！」、在 ! 和 [ 之间加空格，或写成 \!；如需插图，请上传图片后插入。
+PASS  errorMessage(IMAGE_UPLOAD_HINT) = 正文不能包含外链图片、data: 图片或图片类 HTML 标签，请上传图片后插入。
+PASS  errorMessage(IMAGE_REFERENCE_HINT) = 正文含有引用式图片写法（如 ![文字] 或 ![文字][ref]），不允许使用。如果这里的「!」不是要插图，请把 ! 换成全角「！」、在 ! 和 [ 之间加空格，或写成 \!；如需插图，请上传图片后插入。
+  插图片段: 9/9 通过（全部为 ![alt](attachment://id)，且不被校验拒绝）
+PASS  编辑器工具栏已去掉默认 image 命令（默认工具栏含 image，MdEditorNoImage 过滤）
+
+共用样例: 127/127 通过
+All markdown checks passed
+===== END check-markdown exit=0 elapsed=1.863s 2026-11-19 03:55:08 PT =====

@@ -1,0 +1,595 @@
+
+> qa-site-frontend@0.3.3 check
+> npm run check:markdown && npm run check:katex && npm run check:moderation && npm run check:rule15 && npm run check:notify-search && npm run check:auth-mode
+
+
+> qa-site-frontend@0.3.3 check:markdown
+> node --import ./scripts/markdown-check-register.mjs scripts/check-markdown.ts
+
+样例文件: /workspace/dayi-qa/shared/markdown-image-cases.json
+hasExternalImages（mdast）: 127 个样例
+PASS  fence-backtick-img  reject=false
+PASS  fence-backtick-lang-html-img  reject=false
+PASS  fence-tilde-img  reject=false
+PASS  fence-unclosed-backtick  reject=false
+PASS  fence-unclosed-tilde  reject=false
+PASS  fence-longer-closing  reject=false
+PASS  indented-code-spaces  reject=false
+PASS  indented-code-tab  reject=false
+PASS  inline-code-image  reject=false
+PASS  inline-code-html-img  reject=false
+PASS  inline-code-double-backtick  reject=false
+PASS  image-https  reject=true
+PASS  image-http  reject=true
+PASS  image-https-uppercase-scheme  reject=true
+PASS  image-protocol-relative  reject=true
+PASS  image-data-uri  reject=true
+PASS  image-relative-path  reject=true
+PASS  image-empty-url  reject=true
+PASS  image-with-title  reject=true
+PASS  image-inside-link  reject=true
+PASS  image-in-blockquote  reject=true
+PASS  image-in-list  reject=true
+PASS  image-after-closed-fence  reject=true
+PASS  image-after-inline-code  reject=true
+PASS  image-after-math  reject=true
+PASS  image-attachment  reject=false
+PASS  image-attachment-with-text  reject=false
+PASS  image-reference-https-def  reject=true
+PASS  image-reference-attachment-def  reject=true
+PASS  image-reference-undefined  reject=true
+PASS  image-reference-collapsed  reject=true
+PASS  image-reference-shortcut  reject=true
+PASS  image-reference-in-fence  reject=false
+PASS  html-img-block  reject=true
+PASS  html-img-inline  reject=true
+PASS  html-img-in-fence  reject=false
+PASS  html-img-in-inline-code  reject=false
+PASS  html-picture-block  reject=true
+PASS  html-picture-inline  reject=true
+PASS  html-picture-in-fence  reject=false
+PASS  html-picture-in-inline-code  reject=false
+PASS  html-source-block  reject=true
+PASS  html-source-inline  reject=true
+PASS  html-source-in-fence  reject=false
+PASS  html-source-in-inline-code  reject=false
+PASS  html-svg-block  reject=true
+PASS  html-svg-inline  reject=true
+PASS  html-svg-in-fence  reject=false
+PASS  html-svg-in-inline-code  reject=false
+PASS  html-img-uppercase  reject=true
+PASS  html-img-mixedcase-inline  reject=true
+PASS  html-svg-uppercase  reject=true
+PASS  html-img-relative-src  reject=true
+PASS  html-img-attachment-src  reject=true
+PASS  html-img-in-indented-code  reject=false
+PASS  html-img-in-blockquote  reject=true
+PASS  html-other-tags  reject=false
+PASS  link-plain  reject=false
+PASS  link-autolink  reject=false
+PASS  link-gfm-bare  reject=false
+PASS  link-reference  reject=false
+PASS  link-to-image-file  reject=false
+PASS  text-exclaim-brackets  reject=true
+PASS  text-escaped-image  reject=false
+PASS  text-empty  reject=false
+PASS  text-plain  reject=false
+PASS  tagname-sourced-not-source-block  reject=false
+PASS  tagname-sourced-not-source-inline  reject=false
+PASS  tagname-imgx-not-img  reject=false
+PASS  tagname-pictures-not-picture  reject=false
+PASS  tagname-svg-slash-onload  reject=true
+PASS  tagname-img-newline-attr  reject=true
+PASS  tagname-img-at-eof  reject=true
+PASS  tagname-img-at-eof-after-block  reject=true
+PASS  tagname-space-after-lt  reject=true
+PASS  tagname-img-self-closing  reject=true
+PASS  tagname-img-in-inline-code-eof  reject=false
+PASS  tagname-img-in-fence-eof  reject=false
+PASS  math-inline-image  reject=true
+PASS  math-block-image  reject=true
+PASS  math-currency-evil  reject=true
+PASS  math-image-reference  reject=true
+PASS  math-image-shortcut  reject=true
+PASS  math-html-image-tag  reject=true
+PASS  math-html-img  reject=true
+PASS  math-block-html-svg  reject=true
+PASS  math-image-attachment  reject=false
+PASS  math-image-nonattachment-lookalike  reject=true
+PASS  math-plain-lt  reject=false
+PASS  math-plain-lt-spaces  reject=false
+PASS  math-plain-frac  reject=false
+PASS  math-plain-power  reject=false
+PASS  math-plain-link-like  reject=false
+PASS  math-block-plain  reject=false
+PASS  math-includegraphics-command  reject=false
+PASS  math-currency-plain  reject=false
+PASS  html-image-block  reject=true
+PASS  html-image-inline  reject=true
+PASS  html-image-in-fence  reject=false
+PASS  html-image-in-inline-code  reject=false
+PASS  html-image-uppercase  reject=true
+PASS  tagname-imagery-not-image  reject=false
+PASS  image-attachment-uppercase-scheme  reject=true
+PASS  math-inner-code-image-syntax  reject=true
+PASS  image-reference-undefined-collapsed  reject=true
+PASS  image-reference-undefined-shortcut  reject=true
+PASS  image-reference-undefined-split-text  reject=true
+PASS  image-reference-collapsed-attachment-def  reject=true
+PASS  image-reference-shortcut-attachment-def  reject=true
+PASS  image-reference-undefined-inline-code  reject=false
+PASS  image-reference-undefined-in-fence  reject=false
+PASS  math-image-reference-collapsed-undefined  reject=true
+PASS  math-image-reference-collapsed-defined  reject=true
+PASS  math-image-reference-shortcut-defined  reject=true
+PASS  math-image-reference-attachment-def  reject=true
+PASS  math-texttt-image  reject=true
+PASS  link-inline-plain  reject=false
+PASS  link-shortcut-reference  reject=false
+PASS  link-collapsed-reference  reject=false
+PASS  link-reference-undefined  reject=false
+PASS  bang-followed-by-text  reject=false
+PASS  bang-then-space-link  reject=false
+PASS  image-attachment-inline  reject=false
+PASS  text-escaped-image-reference  reject=false
+PASS  text-double-backslash-image  reject=true
+PASS  math-image-reference-shortcut-attachment-def  reject=true
+PASS  text-exclaim-space-brackets  reject=false
+
+MarkdownViewer 渲染（不得出现真实 <img>）：
+  123/123 通过
+PASS  围栏内 <img> 渲染为转义文本
+
+MarkdownViewer：公式绕过与解析失败：
+PASS  「花了 $5 …」：无 <img，任何属性不含 evil
+PASS  「花了 $5 …」提交校验会拒绝
+PASS  无效公式 "$\\frac{![](http://evil/x.png)$"：只显示源码纯文本，无 <img
+PASS  无效公式 "$$\n\\frac{ ![](http://evil/x.png)\n$$"：只显示源码纯文本，无 <img
+
+MarkdownViewer：被禁 HTML 标签不渲染：
+PASS  <img> 不渲染: "<img src=\"https://evil/x.png\" href=\"https://evil/x.png\"
+PASS  <img> 不渲染: "前 <img src=x> 后"
+PASS  <img> 不渲染: "<IMG\n src=x></IMG>"
+PASS  <img> 不渲染: "<picture><source srcset=\"https://evil/x.webp\"><img src=\"
+PASS  <picture> 不渲染: "<picture src=\"https://evil/x.png\" href=\"https://evil/x.p
+PASS  <picture> 不渲染: "前 <picture src=x> 后"
+PASS  <picture> 不渲染: "<PICTURE\n src=x></PICTURE>"
+PASS  <picture> 不渲染: "<picture><source srcset=\"https://evil/x.webp\"><img src=\"
+PASS  <source> 不渲染: "<source src=\"https://evil/x.png\" href=\"https://evil/x.pn
+PASS  <source> 不渲染: "前 <source src=x> 后"
+PASS  <source> 不渲染: "<SOURCE\n src=x></SOURCE>"
+PASS  <source> 不渲染: "<picture><source srcset=\"https://evil/x.webp\"><img src=\"
+PASS  <svg> 不渲染: "<svg src=\"https://evil/x.png\" href=\"https://evil/x.png\"
+PASS  <svg> 不渲染: "前 <svg src=x> 后"
+PASS  <svg> 不渲染: "<SVG\n src=x></SVG>"
+PASS  <svg> 不渲染: "<picture><source srcset=\"https://evil/x.webp\"><img src=\"
+PASS  <image> 不渲染: "<image src=\"https://evil/x.png\" href=\"https://evil/x.png
+PASS  <image> 不渲染: "前 <image src=x> 后"
+PASS  <image> 不渲染: "<IMAGE\n src=x></IMAGE>"
+PASS  <image> 不渲染: "<picture><source srcset=\"https://evil/x.webp\"><img src=\"
+PASS  errorMessage(ATTACHMENT_INVALID) = 附件无效，请重新上传
+PASS  errorMessage(INVITE_CODE_INVALID) = 邀请码无效或已过期
+PASS  errorMessage(IMAGE_REFERENCE_HINT) = 正文含有引用式图片写法（如 ![文字] 或 ![文字][ref]），不允许使用。如果这里的「!」不是要插图，请把 ! 换成全角「！」、在 ! 和 [ 之间加空格，或写成 \!；如需插图，请上传图片后插入。
+PASS  errorMessage(IMAGE_UPLOAD_HINT) = 正文不能包含外链图片、data: 图片或图片类 HTML 标签，请上传图片后插入。
+PASS  errorMessage(IMAGE_UPLOAD_HINT) = 正文不能包含外链图片、data: 图片或图片类 HTML 标签，请上传图片后插入。
+PASS  errorMessage(IMAGE_UPLOAD_HINT) = 正文不能包含外链图片、data: 图片或图片类 HTML 标签，请上传图片后插入。
+PASS  errorMessage(EXTERNAL_IMAGE_NOT_ALLOWED) = 正文不能包含外链图片，请先上传后再用 attachment:// 引用。
+PASS  errorMessage(IMAGE_REFERENCE_HINT) = 正文含有引用式图片写法（如 ![文字] 或 ![文字][ref]），不允许使用。如果这里的「!」不是要插图，请把 ! 换成全角「！」、在 ! 和 [ 之间加空格，或写成 \!；如需插图，请上传图片后插入。
+PASS  errorMessage(IMAGE_REFERENCE_HINT) = 正文含有引用式图片写法（如 ![文字] 或 ![文字][ref]），不允许使用。如果这里的「!」不是要插图，请把 ! 换成全角「！」、在 ! 和 [ 之间加空格，或写成 \!；如需插图，请上传图片后插入。
+PASS  errorMessage(IMAGE_UPLOAD_HINT) = 正文不能包含外链图片、data: 图片或图片类 HTML 标签，请上传图片后插入。
+PASS  errorMessage(IMAGE_REFERENCE_HINT) = 正文含有引用式图片写法（如 ![文字] 或 ![文字][ref]），不允许使用。如果这里的「!」不是要插图，请把 ! 换成全角「！」、在 ! 和 [ 之间加空格，或写成 \!；如需插图，请上传图片后插入。
+  插图片段: 9/9 通过（全部为 ![alt](attachment://id)，且不被校验拒绝）
+PASS  编辑器工具栏已去掉默认 image 命令（默认工具栏含 image，MdEditorNoImage 过滤）
+
+共用样例: 127/127 通过
+All markdown checks passed
+
+> qa-site-frontend@0.3.3 check:katex
+> node --import ./scripts/markdown-check-register.mjs scripts/check-katex.ts
+
+PASS  katexOptions = {"trust":false,"throwOnError":false,"strict":"ignore","maxSize":50,"maxExpand":1000,"output":"htmlAndMathml"}
+PASS  \includegraphics{https://x/y.png}
+PASS  \href{https://x}{a}
+PASS  \url{https://x}
+PASS  \htmlClass{a}{b}
+PASS  \htmlData{a=b}{c}
+
+KaTeX 直接渲染: 5/5 通过；MarkdownViewer 管线: 10/10 通过
+PASS  rehype-katex 实际使用 katex 0.19.1
+All KaTeX checks passed
+
+> qa-site-frontend@0.3.3 check:moderation
+> node --import ./scripts/markdown-check-register.mjs scripts/check-moderation.ts
+
+PASS  种子：q-001 已有采纳回答 a-001
+
+— 权限（api.md 7.2：非成员 404、本课学生 403）—
+PASS  非本课成员的老师 hideAnswer → 404 NOT_FOUND
+PASS  管理员走前台 hideAnswer → 404 NOT_FOUND
+PASS  本课学生 hideAnswer → 403 FORBIDDEN
+PASS  本课学生 restoreAnswer → 403 FORBIDDEN
+PASS  非本课成员 hideComment → 404 NOT_FOUND
+PASS  本课学生 hideComment → 403 FORBIDDEN
+PASS  本课学生 restoreComment → 403 FORBIDDEN
+PASS  不存在的回答 → 404
+
+— 隐藏已采纳回答（先取消采纳，补发通知）—
+PASS  共同授课老师隐藏成功，hiddenAt 非空
+PASS  取消采纳：问题 acceptedAnswerId 为空、hasAcceptedAnswer=false、状态回到 open
+PASS  返回的回答 isAccepted=false
+PASS  补发 1 条 acceptance_revoked 通知给原回答作者
+PASS  再次 hide 幂等 200，不重复补发通知
+
+— 可见性 —
+PASS  学生 u-li 看不到被隐藏的回答
+PASS  学生 u-chen 看不到被隐藏的回答
+PASS  老师看得到被隐藏的回答，且带 hiddenAt
+PASS  作者 u-zhang 仍看得到自己被隐藏的回答（api.md 第 7 节）
+PASS  其他学生 u-li 看不到 a-002
+PASS  已隐藏的回答不能被采纳 → 409 INVALID_STATE
+PASS  取消隐藏 a-002 成功且幂等
+PASS  取消隐藏不会自动恢复采纳
+PASS  取消隐藏后学生又能看到 a-001
+
+— 追问 —
+PASS  老师隐藏追问成功，hiddenAt 非空
+PASS  再次 hide 追问幂等
+PASS  其他学生看不到被隐藏的追问
+PASS  追问作者 u-li 看得到
+PASS  老师看得到且带 hiddenAt
+PASS  取消隐藏追问成功且幂等
+PASS  取消隐藏后学生又能看到
+
+— restore（从软删恢复）—
+PASS  软删回答不在默认列表（老师也不在）
+PASS  教师管理入口（includeDeleted）可见
+PASS  学生 includeDeleted → 403 FORBIDDEN（回答列表）
+PASS  非本课成员 includeDeleted → 404 NOT_FOUND（回答列表）
+PASS  includeDeleted 返回的软删回答带 deletedAt，正文照常返回
+PASS  restoreAnswer 成功，deletedAt 清空
+PASS  restoreAnswer 幂等（未软删再 restore 返回 200）
+PASS  软删追问不在默认列表
+PASS  restoreComment 成功
+
+— 计数口径（规则 v1.0.7 第 8 条）：只统计未隐藏且未软删，所有查看者数字相同 —
+PASS  基线：q-001 answerCount=2、commentCount=2，a-001.commentCount=2
+PASS  隐藏回答：列表 answerCount 减一（2→1）
+PASS  学生、老师、作者看到的数字相同，列表与详情一致
+PASS  老师在详情页仍看得到被隐藏的回答（计数与可见性互不影响）
+PASS  重复 hide 不重复扣减
+PASS  unhide 加一且重复 unhide 不重复加（回到 2,2）
+PASS  隐藏有 2 条追问的回答：问题 commentCount 同步扣掉其下追问（2,2→1,0）
+PASS  回答自身 commentCount 仍只统计它下面的追问（=2）
+PASS  取消隐藏回答：计数恢复（2,2），且不会自动恢复采纳
+PASS  隐藏回答下的追问：问题 commentCount 与回答 commentCount 各减一
+PASS  重复 hideComment 不重复扣减
+PASS  unhideComment 恢复
+PASS  既隐藏又软删：只计一次扣减（仍为 1）
+PASS  只解除隐藏、仍软删：不计入（仍为 1）
+PASS  再解除软删：计入（2,2）
+PASS  软删追问：读取时即不计入（2,1），回答 commentCount=1
+PASS  restoreComment 后计入（2,2）
+PASS  新建回答 answerCount +1（3）
+PASS  新建回答下追问：问题与回答 commentCount 各 +1（3,3）
+PASS  隐藏新建的追问与回答后回到（2,2）
+PASS  问题下直接追问计入问题 commentCount（2,3），不影响回答计数
+PASS  隐藏问题下的追问后（2,2）
+PASS  后台 stats.answerCount 与问题计数同一口径：隐藏后减一
+PASS  后台 restore 清除隐藏与软删并计入（2,2；stats 恢复）
+PASS  后台 restoreComment 计入（2,2）
+PASS  所有计数均 >= 0
+
+— includeDeleted（规则 v1.0.7 第 10 条）—
+PASS  学生 includeDeleted → 403（追问列表）
+PASS  非本课成员 includeDeleted → 404（追问列表）
+PASS  学生 includeDeleted → 403（问题列表）
+PASS  非本课成员 includeDeleted → 404（问题列表）
+PASS  老师 includeDeleted 看到软删追问，带 deletedAt 与正文
+PASS  默认列表仍不含软删追问
+PASS  includeDeleted 不影响计数（软删追问期间仍为 2,1，与是否 includeDeleted 无关）
+PASS  restore 后回到默认列表与计数（2,2）
+
+— 已隐藏的问题（规则 v1.0.7 第 9 条第 5 点）—
+PASS  老师隐藏问题成功
+PASS  其他学生 zhang 打开隐藏问题 → 404
+PASS  其他学生 zhang 回答隐藏问题 → 404
+PASS  其他学生 zhang 追问隐藏问题 → 404
+PASS  其他学生 zhang 点赞隐藏问题 → 404
+PASS  其他学生 zhang 读取隐藏问题的回答列表 → 404
+PASS  其他学生 zhang 读取隐藏问题的追问列表 → 404
+PASS  其他学生 chen 打开隐藏问题 → 404
+PASS  其他学生 chen 回答隐藏问题 → 404
+PASS  其他学生 chen 追问隐藏问题 → 404
+PASS  其他学生 chen 点赞隐藏问题 → 404
+PASS  其他学生 chen 读取隐藏问题的回答列表 → 404
+PASS  其他学生 chen 读取隐藏问题的追问列表 → 404
+PASS  其他学生的问题列表不含隐藏问题
+PASS  作者与老师的列表含隐藏问题
+PASS  作者可打开隐藏问题并回答（作者可操作）
+PASS  老师可打开、回答隐藏问题
+PASS  重复 hide 问题幂等
+PASS  取消隐藏还原隐藏前状态（closed）
+PASS  取消隐藏后其他学生又能打开
+
+— 已软删的问题（第 9 条第 5、2 点，第 10 条）—
+PASS  软删成功，带 deletedAt
+PASS  学生打开已软删问题 → 404
+PASS  作者打开已软删问题 → 404
+PASS  非本课成员打开已软删问题 → 404
+PASS  本课老师可通过详情打开已软删问题，带 deletedAt 与正文
+PASS  默认问题列表不含软删问题（老师也不含）
+PASS  includeDeleted 问题列表（老师）含软删问题且带 deletedAt
+PASS  已软删问题：老师回答 → 404
+PASS  已软删问题：老师追问 → 404
+PASS  已软删问题：学生回答 → 404
+PASS  已软删问题：学生点赞 → 404
+PASS  已软删问题：老师置顶 → 404
+PASS  已软删问题：老师隐藏 → 404
+PASS  已软删问题：老师取消隐藏 → 404
+PASS  已软删问题：老师再次软删 → 404
+PASS  已软删问题：作者编辑 → 404
+PASS  已软删问题：老师采纳 → 404
+PASS  学生恢复已软删问题 → 403
+PASS  非本课成员恢复 → 404
+PASS  老师读取已软删问题的回答/追问列表可用（includeDeleted）
+PASS  老师恢复：deletedAt 清空，学生又能打开
+PASS  对未软删的问题再 restore 幂等
+PASS  老师 restore 只清软删，隐藏仍在
+PASS  软删状态下 unhide 返回 404（写操作）
+PASS  unhide 只清隐藏
+PASS  后台 restore 一次清除隐藏与软删
+
+— 归档课程 409 INVALID_STATE —
+PASS  归档课程 hideAnswer → 409
+PASS  归档课程 unhideAnswer → 409
+PASS  归档课程 restoreAnswer → 409
+PASS  归档课程 hideComment → 409
+PASS  归档课程 unhideComment → 409
+PASS  归档课程 restoreComment → 409
+
+125/125 通过
+All moderation checks passed
+
+> qa-site-frontend@0.3.3 check:rule15
+> node --import ./scripts/markdown-check-register.mjs scripts/check-rule15.ts
+
+
+— errorMessage 文案（不解析 message）—
+PASS  ERROR_MESSAGES.CANNOT_ACCEPT_OWN_ANSWER
+PASS  errorMessage(CANNOT_ACCEPT_OWN_ANSWER) 用本地文案，忽略服务端 message
+PASS  errorMessage(INVALID_STATE) 用通用文案，不解析 message
+PASS  调用处传入场景文案时展示该文案（草稿）
+PASS  调用处传入场景文案时展示该文案（已关闭）
+PASS  invalidStateMessage 按课程/问题状态选文案
+
+— 不能采纳自己写的回答（第 15 条第 2 款）—
+PASS  提问者不能采纳自己的回答 → 409 CANNOT_ACCEPT_OWN_ANSWER
+PASS  老师不能采纳自己写的回答 → 409 CANNOT_ACCEPT_OWN_ANSWER
+PASS  老师可以把提问者的自答采为最佳答案
+PASS  共同授课老师也不能采自己写的回答
+
+— 草稿课程不能创建内容（第 15 条第 3 款）—
+PASS  新建课程默认为 draft
+PASS  草稿课程提问 → 409 INVALID_STATE
+PASS  草稿课程回答 → 409 INVALID_STATE
+PASS  草稿课程追问 → 409 INVALID_STATE
+PASS  恢复 active 后可以回答
+
+— 已关闭问题不能回答或追问，但仍可采纳（第 15 条第 4、5 款）—
+PASS  已关闭问题回答 → 409 INVALID_STATE
+PASS  已关闭问题追问 → 409 INVALID_STATE
+PASS  已关闭问题在回答下追问 → 409 INVALID_STATE
+PASS  已关闭问题仍可采纳，状态保持 closed
+PASS  已关闭问题仍可取消采纳，状态保持 closed
+
+— 已软删问题 hide/unhide 返回 404；回答和追问对软删项幂等 200（第 15 条第 1 款）—
+PASS  已软删的问题 hide → 404 NOT_FOUND
+PASS  已软删的问题 unhide → 404 NOT_FOUND
+PASS  已软删回答 hide 幂等 200，只写 hiddenAt
+PASS  已软删回答再次 hide 仍 200，hiddenAt 不变
+PASS  已软删回答 unhide 幂等 200，软删仍在
+PASS  已软删追问 hide 幂等 200，只写 hiddenAt
+PASS  已软删追问再次 hide 仍 200
+PASS  已软删追问 unhide 幂等 200，软删仍在
+
+— 规则 15.8：课程状态迁移（禁止改回 draft）—
+PASS  合法迁移：draft→active、active→archived、archived→active
+PASS  同状态 active→active 不算迁移
+PASS  非法：改回 draft、draft→archived
+PASS  状态下拉不提供非法选项
+PASS  errorMessage(INVALID_STATE) 调用处可传入状态迁移文案，不解析 message
+PASS  新建课为 draft
+PASS  draft→archived → 409 INVALID_STATE
+PASS  非法迁移后仍为 draft
+PASS  draft→draft 不算迁移，200
+PASS  draft→active 成功
+PASS  active→draft → 409 INVALID_STATE
+PASS  active→active 成功
+PASS  active→archived 成功
+PASS  归档后改名称 → 409
+PASS  归档后 status: archived 重复提交 → 409
+PASS  归档后 status: active 同时带 name → 409
+PASS  archived→draft → 409
+PASS  归档后数据未变
+PASS  归档后单独 status: active 取消归档成功
+PASS  后台新建亦为 draft
+PASS  后台 draft→archived → 409
+PASS  后台 draft→active 成功
+PASS  后台 active→draft → 409
+PASS  后台 active→archived 成功
+PASS  后台归档后带 name 取消归档 → 409
+PASS  后台单独取消归档成功
+
+— 规则 15.8：关闭 / 重新打开问题 PATCH status —
+PASS  作者关闭：status=closed，不写 editedAt
+PASS  已关闭后再回答 → 409
+PASS  关闭后仍可采纳，状态保持 closed
+PASS  有被采纳回答时重开落为 answered
+PASS  老师可再次只改 status 关闭
+PASS  老师同时改正文和 status → 403
+PASS  被 403 后正文与状态都未变
+PASS  老师混提交 title+status → 403（规则 15.10）
+PASS  被 title+status 403 后标题与状态都未变
+PASS  作者可同时改正文和重开，并写入 editedAt；有采纳则 answered
+PASS  无被采纳回答时重开落为 open
+PASS  重复关闭幂等
+PASS  非作者学生关闭 → 403
+PASS  非法 status 值 → 400
+PASS  隐藏期间作者 PATCH status → 409 INVALID_STATE
+PASS  隐藏期间本课老师 PATCH status → 409 INVALID_STATE
+PASS  隐藏期间其他学生 PATCH status → 404
+PASS  隐藏期间非本课成员 PATCH status → 404
+PASS  隐藏问题对外 status 仍为 hidden
+PASS  隐藏期间作者仍可改正文（规则 9.5 其他写操作不受影响）
+PASS  隐藏期间作者同时改正文和 status → 409 INVALID_STATE
+PASS  隐藏期间老师混提交 body+status → 409 INVALID_STATE（15.10 按 15.9，不得先 403）
+PASS  隐藏期间老师混提交 title+status → 409
+PASS  混入 status 的请求整单不写入，正文仍为隐藏后可改的题干
+PASS  隐藏期间作者仍可回答
+PASS  隐藏期间老师仍可追问
+PASS  隐藏期间老师仍可投票
+PASS  其他学生回答隐藏问题 → 404（规则 9.5）
+PASS  隐藏期间老师仍可采纳他人回答
+PASS  取消隐藏后作者可关闭问题
+PASS  已软删问题改 status → 404
+PASS  归档课程关闭问题 → 409
+
+— 采纳通知：acceptance_changed / acceptance_revoked（api.md §10、§12）—
+PASS  notificationHref 在 clickable=false 时不跳转
+PASS  notificationHref 可点击时跳到问题详情
+PASS  notificationSummary 不可点击只用打码文案
+PASS  notificationSummary 可点击用问题标题，不展示摘录
+PASS  首次采纳：新作者收到 1 条 answer_accepted，entity 指向该回答
+PASS  首次采纳：操作者本人不收到通知
+PASS  写入时 payload 不含标题或摘录快照
+PASS  重复采纳同一回答幂等，不重复发通知
+PASS  改采：新作者收到 answer_accepted
+PASS  改采：原作者收到 acceptance_changed，entity 指向原回答
+PASS  改采：原作者不再另收 acceptance_revoked，操作者不收通知
+PASS  取消采纳：原作者收到 acceptance_revoked
+PASS  取消采纳：操作者老师不收到通知
+PASS  本来就没有采纳时再取消，不发通知
+PASS  作者取消自己被老师采纳的自答：不给自己发 acceptance_revoked
+PASS  读取时现算标题，excerpt 恒为 null，可点击
+PASS  可点击通知跳转到问题页
+PASS  隐藏已采纳回答：原作者收到 acceptance_revoked，操作者不收
+PASS  回答作者仍可查看自己被隐藏回答的通知标题
+PASS  问题隐藏后非提问作者的通知打码且不可点击
+PASS  打码通知不生成跳转链接
+
+— 已归档课程原有逻辑不回退 —
+PASS  归档课程提问 → 409 INVALID_STATE
+PASS  归档课程回答 → 409 INVALID_STATE
+PASS  归档课程追问 → 409 INVALID_STATE
+
+110/110 通过
+All rule 15 checks passed
+
+> qa-site-frontend@0.3.3 check:notify-search
+> node --import ./scripts/markdown-check-register.mjs scripts/check-notify-search.ts
+
+
+— 采纳隐藏/软删回答：可见 409，不可见优先 404（api.md 第 18 项）—
+PASS  老师采纳可见的隐藏回答 → 409 INVALID_STATE
+PASS  提问者采纳不可见的隐藏回答 → 404（避免泄露）
+PASS  404/409 不携带回答正文
+PASS  其他学生采纳隐藏回答 → 404
+PASS  老师采纳可见的软删回答 → 409 INVALID_STATE
+PASS  提问者采纳不可见的软删回答 → 404
+PASS  其他学生采纳软删回答 → 404
+
+— DELETE /answers/:id 软删、计数、取消采纳与通知 —
+PASS  创建后回答计数为 2
+PASS  作者删除未采纳回答后计数减一
+PASS  默认列表不再出现已软删回答
+PASS  老师 includeDeleted 可见软删回答
+PASS  作者删除已采纳回答 → 403 ANSWER_LOCKED
+PASS  锁定后仍保持采纳
+PASS  errorMessage(ANSWER_LOCKED) 不解析服务端 message
+PASS  老师删除已采纳回答：自动取消采纳并给原作者 acceptance_revoked，entityId 为该回答
+PASS  老师删除后问题不再处于已采纳
+PASS  删除后计数再减一
+PASS  重复软删幂等，不重复发通知、计数不变
+PASS  其他学生删除他人回答 → 403
+PASS  非本课成员删除 → 404
+PASS  归档课程删除回答 → 409
+
+— 改采 entityId：acceptance_changed 指原回答，answer_accepted 指新回答 —
+PASS  answer_accepted.entityId 为新回答
+PASS  acceptance_changed.entityId 为原回答
+
+— new_comment 接收人、去重、不通知自己 —
+PASS  问题上追问：通知全部未软删回答作者和提问者，不通知自己
+PASS  同一人只一条
+PASS  回答下追问：通知该回答作者和提问者，不通知自己、不群发老师
+PASS  提问者追问自己的问题：只通知回答作者，不通知自己
+
+— 退课/被移出与隐藏/软删的通知打码，list 与 markRead 一致 —
+PASS  在籍时可点击并显示标题
+PASS  主动退出后旧通知打码为不可访问且不可点击
+PASS  list 与 markRead 打码一致（退出）
+PASS  被老师移出时写入 1 条 member_removed，主动退出路径不在此断言
+PASS  member_removed 自始通用文案、不可点击、无问题标题
+PASS  被移出后旧通知文案为「你已被移出课程」且不可点击
+PASS  list 与 markRead 打码一致（被移出）
+PASS  问题软删后回答作者的通知打码（作者对学生前台不可见）
+PASS  问题软删后本课老师通知仍可点击并保留标题
+
+— 学生侧匿名作者不得泄露 id/姓名 —
+PASS  其他学生看匿名问题详情：作者打码
+PASS  详情 JSON 不含匿名作者 id/姓名/邮箱
+PASS  本课老师前台可见匿名提问真名
+PASS  作者本人可见自己的匿名提问并带标记
+PASS  学生搜索匿名题不泄露作者，且不含 body
+PASS  匿名作者采纳后，学生 list 的 actor 打码且 JSON 不含 id/姓名/邮箱
+PASS  匿名作者采纳后，markRead 与 list 一致且不泄露
+
+— 搜索范围、过滤、分页、参数与错误（api.md §14）—
+PASS  空关键词 → 400 INVALID_STATE
+PASS  未加入的 courseId → 404
+PASS  不传 courseId 只搜已加入/任教课程
+PASS  无结果返回空列表且 total=0
+PASS  其他学生默认搜索不到他人隐藏问题
+PASS  作者可搜到自己的隐藏问题
+PASS  本课老师可搜到隐藏问题，仍不含 body
+PASS  默认搜索不含软删（老师也不含）
+PASS  后台搜索可含隐藏且作者真名可见
+PASS  后台默认搜索不含软删
+PASS  后台 includeDeleted 可搜到软删
+PASS  非管理员调用后台搜索 → 404
+PASS  % _ \ 按字面匹配
+PASS  分页 pageSize=1 时两页不同且 total 覆盖全部
+PASS  仅标题命中时 snippet 取正文开头且为纯文本
+PASS  管理员前台搜索越不出未加入课程
+
+59/59 通过
+All notify/search checks passed
+
+> qa-site-frontend@0.3.3 check:auth-mode
+> node --import ./scripts/markdown-check-register.mjs scripts/check-auth-mode.ts
+
+
+— auth-mode worker: mock —
+PASS  mock: APP_VERSION 与 package.json 一致
+PASS  mock: USE_MOCK 与环境一致
+PASS  mock: listDemoAccounts 非空且含 id
+PASS  mock: loginAs 可演示登录并写入会话
+PASS  mock: loginAs 可切换到另一演示账号
+PASS  mock: 留下 mock refresh 后 restoreSession 可恢复
+mock worker done, failed=0
+
+— auth-mode worker: real —
+PASS  real: APP_VERSION 与 package.json 一致
+PASS  real: USE_MOCK 与环境一致
+PASS  real: listDemoAccounts 为空（无可点演示入口数据）
+PASS  real: loginAs 拒绝（403 FORBIDDEN）
+PASS  real: loginAs 失败后不改当前会话
+PASS  real: 残留 mock sessionStorage/localStorage 不能恢复为已登录
+PASS  real: 恢复后已清除 mock 会话键（草稿键不在清除之列）
+real worker done, failed=0
+PASS  mock 模式逻辑子进程退出码 0
+PASS  真实模式逻辑子进程退出码 0
+（未设置 AUTH_MODE_REAL_BUILD，跳过真实构建产物检查）
+（未设置 AUTH_MODE_REAL_URL，跳过真实登录页 HTTP 检查）
+
+2 通过, 0 失败

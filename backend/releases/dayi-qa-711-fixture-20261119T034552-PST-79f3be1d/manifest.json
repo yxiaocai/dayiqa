@@ -1,0 +1,25 @@
+{
+  "archive": "/workspace/dayi-qa/backend/releases/dayi-qa-711-fixture-20261119T034552-PST-79f3be1d/dayi-qa-711-shared-fixture.tar.gz",
+  "archive_member": "shared/markdown-image-cases.json",
+  "archive_sha256": "93f70ecab1f292e04d50f9e219a3ced5acf5f38ea3ec5d3e9a72408a7012d361",
+  "batch": "711-fixture-supplement-only",
+  "case_count": 127,
+  "commands_executed": "Local Python JSON/schema/hash and deterministic tar generation; sha256sum -c SHA256SUMS; no npm commands executed.",
+  "determinism": "USTAR sorted members, uid/gid/mtime=0, blank owners, readonly modes; gzip empty filename/mtime0; generated twice byte-identical",
+  "historical_identity": {
+    "proven": false,
+    "reason": "711 final logs show shared-cases suite PASS but contain no fixture content hash. Frozen main input hashes expressly excluded external fixture; no contemporaneous fixture digest located in the existing final logs/checksum records. Current 127-case snapshot cannot establish byte identity with fixture at historical 711 execution."
+  },
+  "main_archive": "/workspace/dayi-qa/backend/releases/dayi-qa-711-20261119T034427-PST-496a09b3/dayi-qa-backend-711.tar.gz",
+  "main_batch_files_and_permissions": "all original files, hashes and permissions unchanged",
+  "main_sha256_after": "6e6aa049d09f0bf87cf5a5a6f7c0419cc39e0e480cdb1309426f33d5bc3013b2",
+  "main_sha256_before": "6e6aa049d09f0bf87cf5a5a6f7c0419cc39e0e480cdb1309426f33d5bc3013b2",
+  "permissions": "all batch files0444; batch directory0555; owner can change permissions, not immutable storage",
+  "restore": "Run python3 restore_fixture.py --parent /absolute/path/to/project (backend/ must already exist). Creates shared/markdown-image-cases.json next to backend/ with O_EXCL; refuses existing destination and symlink traversal. Do not unpack inside backend/.",
+  "snapshot_sha256": "86bf9b24430458329b6db921bbe6bf1978da5bd163032b9200b573c5438b28d8",
+  "source": "/workspace/dayi-qa/shared/markdown-image-cases.json",
+  "source_sha256": "86bf9b24430458329b6db921bbe6bf1978da5bd163032b9200b573c5438b28d8",
+  "structure_validation": "JSON array; 127 unique string ids; string markdown; boolean expectReject; optional string note",
+  "test_read_path": "test/markdown-shared-cases.e2e-spec.ts:10 uses MARKDOWN_CASES_FILE or join(__dirname, '..', '..', 'shared', 'markdown-image-cases.json'); project/backend/test resolves to project/shared/markdown-image-cases.json",
+  "validation_scope": "Packaging/hash/JSON/path validation only. No test/build rerun; no original source/docs/shared/PRD changes. 711 prior validation remains targeted51/full711/build/tsc once each; 694/672 history does not apply."
+}

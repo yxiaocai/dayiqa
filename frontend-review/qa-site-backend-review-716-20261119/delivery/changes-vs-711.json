@@ -1,0 +1,34 @@
+{
+  "added_files": [],
+  "business_functional_changes": 0,
+  "changed_files": [
+    {
+      "after_sha256": "f2c67597e605995bbc4dbbd548cbfd018e314994327a7bb2caee59c09f2d9f25",
+      "before_sha256": "7f23e0ea27ffd50a2da3c14c162f98d80f29fc6b2a57f6c6688353d182932f77",
+      "path": "README.md"
+    },
+    {
+      "after_sha256": "a942aebfe5fd1663f8cdaf61c6d8131e29e5157aace8231ee691be8f34b23a33",
+      "before_sha256": "0122010cbe38a860108e533da91e15df63adcc8c38fb258ad89e16b697abba5c",
+      "path": "docs/PROGRESS-2026-11-11.md"
+    },
+    {
+      "after_sha256": "cf11145927f9f5fac4d497e3647f5093717b067f4fcb93bd1670b51e07d6fcfe",
+      "before_sha256": "09adb55ee1660e85620aae5b02ae872dcbe8a96e143f92175573f52be86e4450",
+      "path": "docs/STATUS-api-v1.0.7-sync.md"
+    },
+    {
+      "after_sha256": "b243231dc4c46366a421575b361df03871a8e5640689d1293716667e07106983",
+      "before_sha256": "66f5d9b0f657c5821ecacc170efa6a2365a816916a7a087743e0cf186f55ca92",
+      "path": "docs/api.md"
+    },
+    {
+      "after_sha256": "6f81db1ba3ce0c03ab1a19eddf68c972e7e4b588e2b059d14ed7b971d235dbe1",
+      "before_sha256": "cc130ecf9a86601233110600e9c2ca3df1842376c827a80ecc44c2b0b42490f4",
+      "path": "test/qa-questions-core.e2e-spec.ts"
+    }
+  ],
+  "dependencies_configs_scripts_migrations_unchanged": true,
+  "removed_files": [],
+  "unchanged_business_source_files": 70
+}

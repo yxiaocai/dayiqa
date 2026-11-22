@@ -1,0 +1,626 @@
+[
+  {
+    "id": "fence-backtick-img",
+    "markdown": "```\n![a](https://x.example/a.png)\n```\n",
+    "expectReject": false,
+    "note": "``` 围栏内的外链图片语法：代码，豁免"
+  },
+  {
+    "id": "fence-backtick-lang-html-img",
+    "markdown": "```html\n<img src=\"https://x.example/a.png\">\n```\n",
+    "expectReject": false,
+    "note": "``` 围栏内的裸 <img>：代码，豁免"
+  },
+  {
+    "id": "fence-tilde-img",
+    "markdown": "~~~\n![a](https://x.example/a.png)\n<img src=\"https://x.example/a.png\">\n~~~\n",
+    "expectReject": false,
+    "note": "~~~ 围栏内：代码，豁免"
+  },
+  {
+    "id": "fence-unclosed-backtick",
+    "markdown": "```\n![a](https://x.example/a.png)\n<img src=\"https://x.example/a.png\">\n仍在代码内",
+    "expectReject": false,
+    "note": "未闭合的 ``` 围栏按 CommonMark 延续到文末：整段是代码，豁免"
+  },
+  {
+    "id": "fence-unclosed-tilde",
+    "markdown": "~~~js\n<img src=\"https://x.example/a.png\">\n![a](data:image/png;base64,AAAA)",
+    "expectReject": false,
+    "note": "未闭合的 ~~~ 围栏延续到文末：豁免"
+  },
+  {
+    "id": "fence-longer-closing",
+    "markdown": "````\n```\n![a](https://x.example/a.png)\n```\n````\n",
+    "expectReject": false,
+    "note": "4 个反引号围栏内含 3 个反引号行：仍在代码内，豁免"
+  },
+  {
+    "id": "indented-code-spaces",
+    "markdown": "段落\n\n    ![a](https://x.example/a.png)\n    <img src=\"https://x.example/a.png\">\n",
+    "expectReject": false,
+    "note": "4 空格缩进代码块：豁免"
+  },
+  {
+    "id": "indented-code-tab",
+    "markdown": "段落\n\n\t![a](https://x.example/a.png)\n\t<img src=\"https://x.example/a.png\">\n",
+    "expectReject": false,
+    "note": "Tab 缩进代码块：豁免"
+  },
+  {
+    "id": "inline-code-image",
+    "markdown": "用 `![a](https://x.example/a.png)` 插图",
+    "expectReject": false,
+    "note": "行内代码：豁免"
+  },
+  {
+    "id": "inline-code-html-img",
+    "markdown": "用 `<img src=\"https://x.example/a.png\">` 标签",
+    "expectReject": false,
+    "note": "行内代码内的 <img>：豁免"
+  },
+  {
+    "id": "inline-code-double-backtick",
+    "markdown": "写法：``![a](https://x.example/a.png) 与 ` 反引号``",
+    "expectReject": false,
+    "note": "双反引号行内代码：豁免"
+  },
+  {
+    "id": "image-https",
+    "markdown": "![a](https://x.example/a.png)",
+    "expectReject": true,
+    "note": "外链 https 图片"
+  },
+  {
+    "id": "image-http",
+    "markdown": "![a](http://x.example/a.png)",
+    "expectReject": true,
+    "note": "外链 http 图片"
+  },
+  {
+    "id": "image-https-uppercase-scheme",
+    "markdown": "![a](HTTPS://x.example/a.png)",
+    "expectReject": true,
+    "note": "协议大小写混用的外链图片"
+  },
+  {
+    "id": "image-protocol-relative",
+    "markdown": "![a](//cdn.example/a.png)",
+    "expectReject": true,
+    "note": "协议相对地址 // 图片"
+  },
+  {
+    "id": "image-data-uri",
+    "markdown": "![a](data:image/png;base64,iVBORw0KGgo=)",
+    "expectReject": true,
+    "note": "data: 图片"
+  },
+  {
+    "id": "image-relative-path",
+    "markdown": "![a](/static/a.png)",
+    "expectReject": true,
+    "note": "相对路径图片：不是 attachment://，拒绝"
+  },
+  {
+    "id": "image-empty-url",
+    "markdown": "![a]()",
+    "expectReject": true,
+    "note": "空 URL 图片：不是 attachment://，拒绝"
+  },
+  {
+    "id": "image-with-title",
+    "markdown": "![a](https://x.example/a.png \"t\")",
+    "expectReject": true,
+    "note": "带 title 的外链图片"
+  },
+  {
+    "id": "image-inside-link",
+    "markdown": "[![a](https://x.example/a.png)](https://x.example/)",
+    "expectReject": true,
+    "note": "链接里嵌外链图片"
+  },
+  {
+    "id": "image-in-blockquote",
+    "markdown": "> ![a](https://x.example/a.png)",
+    "expectReject": true,
+    "note": "引用块中的外链图片"
+  },
+  {
+    "id": "image-in-list",
+    "markdown": "- 项目\n  ![a](https://x.example/a.png)",
+    "expectReject": true,
+    "note": "列表中的外链图片"
+  },
+  {
+    "id": "image-after-closed-fence",
+    "markdown": "```\ncode\n```\n\n![a](https://x.example/a.png)",
+    "expectReject": true,
+    "note": "围栏闭合之后的外链图片：代码外，拒绝"
+  },
+  {
+    "id": "image-after-inline-code",
+    "markdown": "`code` ![a](https://x.example/a.png)",
+    "expectReject": true,
+    "note": "行内代码之后的外链图片：拒绝"
+  },
+  {
+    "id": "image-after-math",
+    "markdown": "$x$ ![a](https://x.example/a.png)",
+    "expectReject": true,
+    "note": "公式之后的外链图片：拒绝"
+  },
+  {
+    "id": "image-attachment",
+    "markdown": "![图](attachment://att-123)",
+    "expectReject": false,
+    "note": "站内附件图片：允许"
+  },
+  {
+    "id": "image-attachment-with-text",
+    "markdown": "文字\n\n![图](attachment://abc-1)\n\n更多文字",
+    "expectReject": false,
+    "note": "站内附件图片：允许"
+  },
+  {
+    "id": "image-reference-https-def",
+    "markdown": "![a][ref]\n\n[ref]: https://x.example/a.png",
+    "expectReject": true,
+    "note": "imageReference 指向外链定义：一律拒绝"
+  },
+  {
+    "id": "image-reference-attachment-def",
+    "markdown": "![a][ref]\n\n[ref]: attachment://att-1",
+    "expectReject": true,
+    "note": "imageReference 即使指向 attachment:// 也一律拒绝"
+  },
+  {
+    "id": "image-reference-undefined",
+    "markdown": "![a][nope]",
+    "expectReject": false,
+    "note": "未定义的引用不会被解析为 imageReference，按普通文本，不拒绝"
+  },
+  {
+    "id": "image-reference-collapsed",
+    "markdown": "![ref][]\n\n[ref]: https://x.example/a.png",
+    "expectReject": true,
+    "note": "折叠式 imageReference：拒绝"
+  },
+  {
+    "id": "image-reference-shortcut",
+    "markdown": "![ref]\n\n[ref]: https://x.example/a.png",
+    "expectReject": true,
+    "note": "快捷式 imageReference：拒绝"
+  },
+  {
+    "id": "image-reference-in-fence",
+    "markdown": "```\n![a][ref]\n```\n\n[ref]: https://x.example/a.png",
+    "expectReject": false,
+    "note": "围栏内的 imageReference 语法：代码，豁免；定义本身不是图片"
+  },
+  {
+    "id": "html-img-block",
+    "markdown": "<img src=\"https://x.example/a.png\">",
+    "expectReject": true,
+    "note": "裸 HTML <img>（块级）：代码外，拒绝"
+  },
+  {
+    "id": "html-img-inline",
+    "markdown": "文字 <img src=\"https://x.example/a.png\"> 文字",
+    "expectReject": true,
+    "note": "裸 HTML <img>（行内）：代码外，拒绝"
+  },
+  {
+    "id": "html-img-in-fence",
+    "markdown": "```html\n<img src=\"https://x.example/a.png\">\n```\n",
+    "expectReject": false,
+    "note": "围栏内的 <img>：代码，豁免"
+  },
+  {
+    "id": "html-img-in-inline-code",
+    "markdown": "写 `<img src=\"https://x.example/a.png\">`",
+    "expectReject": false,
+    "note": "行内代码内的 <img>：代码，豁免"
+  },
+  {
+    "id": "html-picture-block",
+    "markdown": "<picture><source srcset=\"https://x.example/a.webp\"></picture>",
+    "expectReject": true,
+    "note": "裸 HTML <picture>（块级）：代码外，拒绝"
+  },
+  {
+    "id": "html-picture-inline",
+    "markdown": "文字 <picture><source srcset=\"https://x.example/a.webp\"></picture> 文字",
+    "expectReject": true,
+    "note": "裸 HTML <picture>（行内）：代码外，拒绝"
+  },
+  {
+    "id": "html-picture-in-fence",
+    "markdown": "```html\n<picture><source srcset=\"https://x.example/a.webp\"></picture>\n```\n",
+    "expectReject": false,
+    "note": "围栏内的 <picture>：代码，豁免"
+  },
+  {
+    "id": "html-picture-in-inline-code",
+    "markdown": "写 `<picture><source srcset=\"https://x.example/a.webp\"></picture>`",
+    "expectReject": false,
+    "note": "行内代码内的 <picture>：代码，豁免"
+  },
+  {
+    "id": "html-source-block",
+    "markdown": "<source srcset=\"https://x.example/a.webp\">",
+    "expectReject": true,
+    "note": "裸 HTML <source>（块级）：代码外，拒绝"
+  },
+  {
+    "id": "html-source-inline",
+    "markdown": "文字 <source srcset=\"https://x.example/a.webp\"> 文字",
+    "expectReject": true,
+    "note": "裸 HTML <source>（行内）：代码外，拒绝"
+  },
+  {
+    "id": "html-source-in-fence",
+    "markdown": "```html\n<source srcset=\"https://x.example/a.webp\">\n```\n",
+    "expectReject": false,
+    "note": "围栏内的 <source>：代码，豁免"
+  },
+  {
+    "id": "html-source-in-inline-code",
+    "markdown": "写 `<source srcset=\"https://x.example/a.webp\">`",
+    "expectReject": false,
+    "note": "行内代码内的 <source>：代码，豁免"
+  },
+  {
+    "id": "html-svg-block",
+    "markdown": "<svg xmlns=\"http://www.w3.org/2000/svg\"><circle r=\"1\"/></svg>",
+    "expectReject": true,
+    "note": "裸 HTML <svg>（块级）：代码外，拒绝"
+  },
+  {
+    "id": "html-svg-inline",
+    "markdown": "文字 <svg xmlns=\"http://www.w3.org/2000/svg\"><circle r=\"1\"/></svg> 文字",
+    "expectReject": true,
+    "note": "裸 HTML <svg>（行内）：代码外，拒绝"
+  },
+  {
+    "id": "html-svg-in-fence",
+    "markdown": "```html\n<svg xmlns=\"http://www.w3.org/2000/svg\"><circle r=\"1\"/></svg>\n```\n",
+    "expectReject": false,
+    "note": "围栏内的 <svg>：代码，豁免"
+  },
+  {
+    "id": "html-svg-in-inline-code",
+    "markdown": "写 `<svg xmlns=\"http://www.w3.org/2000/svg\"><circle r=\"1\"/></svg>`",
+    "expectReject": false,
+    "note": "行内代码内的 <svg>：代码，豁免"
+  },
+  {
+    "id": "html-img-uppercase",
+    "markdown": "<IMG SRC=\"https://x.example/a.png\">",
+    "expectReject": true,
+    "note": "大写 <IMG>：不分大小写，拒绝"
+  },
+  {
+    "id": "html-img-mixedcase-inline",
+    "markdown": "a <ImG src=x> b",
+    "expectReject": true,
+    "note": "混合大小写 <ImG>：拒绝"
+  },
+  {
+    "id": "html-svg-uppercase",
+    "markdown": "<SVG><circle/></SVG>",
+    "expectReject": true,
+    "note": "大写 <SVG>：拒绝"
+  },
+  {
+    "id": "html-img-relative-src",
+    "markdown": "<img src=\"/a.png\">",
+    "expectReject": true,
+    "note": "相对路径的 <img> 也拒绝（凡裸 <img> 均拒绝）"
+  },
+  {
+    "id": "html-img-attachment-src",
+    "markdown": "<img src=\"attachment://att-1\">",
+    "expectReject": true,
+    "note": "<img> 即使 src 为 attachment:// 也拒绝：站内图片只能用 Markdown 图片语法"
+  },
+  {
+    "id": "html-img-in-indented-code",
+    "markdown": "    <img src=x>\n",
+    "expectReject": false,
+    "note": "缩进代码块内的 <img>：豁免"
+  },
+  {
+    "id": "html-img-in-blockquote",
+    "markdown": "> <img src=x>",
+    "expectReject": true,
+    "note": "引用块里的裸 <img>：拒绝"
+  },
+  {
+    "id": "html-other-tags",
+    "markdown": "<b>粗</b> 与 <span>文字</span>",
+    "expectReject": false,
+    "note": "非图片类 HTML 标签不属于本校验（渲染端不执行 HTML）"
+  },
+  {
+    "id": "link-plain",
+    "markdown": "[文字](https://x.example/)",
+    "expectReject": false,
+    "note": "普通文字链接：允许"
+  },
+  {
+    "id": "link-autolink",
+    "markdown": "<https://x.example/a.png>",
+    "expectReject": false,
+    "note": "自动链接（尖括号）：允许"
+  },
+  {
+    "id": "link-gfm-bare",
+    "markdown": "访问 https://x.example/a.png 看看",
+    "expectReject": false,
+    "note": "GFM 裸链接：允许"
+  },
+  {
+    "id": "link-reference",
+    "markdown": "[文字][ref]\n\n[ref]: https://x.example/",
+    "expectReject": false,
+    "note": "引用式文字链接：允许"
+  },
+  {
+    "id": "link-to-image-file",
+    "markdown": "[图片地址](https://x.example/a.png)",
+    "expectReject": false,
+    "note": "指向图片文件的普通链接：允许（只是链接，不渲染成图）"
+  },
+  {
+    "id": "text-exclaim-brackets",
+    "markdown": "这很好![不是图片] (https://x.example/a.png)",
+    "expectReject": false,
+    "note": "感叹号+方括号后有空格再接括号：不是图片语法"
+  },
+  {
+    "id": "text-escaped-image",
+    "markdown": "\\![a](https://x.example/a.png)",
+    "expectReject": false,
+    "note": "转义的 !：解析为文字链接而非图片，允许"
+  },
+  {
+    "id": "text-empty",
+    "markdown": "",
+    "expectReject": false,
+    "note": "空串"
+  },
+  {
+    "id": "text-plain",
+    "markdown": "普通文字，没有图片。",
+    "expectReject": false,
+    "note": "纯文本"
+  },
+  {
+    "id": "tagname-sourced-not-source-block",
+    "markdown": "<sourced>",
+    "expectReject": false,
+    "note": "标签名边界：<sourced> 不是 <source>（html 节点），不拒绝"
+  },
+  {
+    "id": "tagname-sourced-not-source-inline",
+    "markdown": "a <sourced> b",
+    "expectReject": false,
+    "note": "标签名边界：行内 <sourced>，不拒绝"
+  },
+  {
+    "id": "tagname-imgx-not-img",
+    "markdown": "<imgx src=x>",
+    "expectReject": false,
+    "note": "标签名边界：<imgx> 不是 <img>，不拒绝"
+  },
+  {
+    "id": "tagname-pictures-not-picture",
+    "markdown": "<pictures>",
+    "expectReject": false,
+    "note": "标签名边界：<pictures> 不是 <picture>，不拒绝"
+  },
+  {
+    "id": "tagname-svg-slash-onload",
+    "markdown": "<svg/onload=x>",
+    "expectReject": true,
+    "note": "remark-parse 把它解析成 text 节点（不是 html 节点）；标签名边界正则允许 / 紧跟标签名，按 html 与 text 节点统一拒绝（后端 api.md 6.5：及畸形的 <img 文本）"
+  },
+  {
+    "id": "tagname-img-newline-attr",
+    "markdown": "<IMG\n src=x>",
+    "expectReject": true,
+    "note": "换行后接属性：解析为 html 节点，标签名边界后是空白，拒绝（大小写不敏感）"
+  },
+  {
+    "id": "tagname-img-at-eof",
+    "markdown": "结尾是 <img",
+    "expectReject": true,
+    "note": "文本以 <img 结尾（EOF）：remark-parse 解析为 text 节点（不完整标签），正则 $ 边界命中，拒绝"
+  },
+  {
+    "id": "tagname-img-at-eof-after-block",
+    "markdown": "段落\n\n<img",
+    "expectReject": true,
+    "note": "EOF 处的 <img：同上，拒绝"
+  },
+  {
+    "id": "tagname-space-after-lt",
+    "markdown": "< img src=x>",
+    "expectReject": true,
+    "note": "< 与标签名之间有空白：remark-parse 解析为 text 节点；正则 <\\s*img 命中，拒绝（浏览器不会把它当标签，纯属口径一致的保守判定）"
+  },
+  {
+    "id": "tagname-img-self-closing",
+    "markdown": "<img/>",
+    "expectReject": true,
+    "note": "自闭合 <img/>：html 节点，/ 为边界，拒绝"
+  },
+  {
+    "id": "tagname-img-in-inline-code-eof",
+    "markdown": "行内代码 `<img` 结尾",
+    "expectReject": false,
+    "note": "行内代码内的 <img：代码，豁免"
+  },
+  {
+    "id": "tagname-img-in-fence-eof",
+    "markdown": "```\n<img",
+    "expectReject": false,
+    "note": "未闭合围栏内、EOF 处的 <img：代码，豁免"
+  },
+  {
+    "id": "math-inline-image",
+    "markdown": "公式 $![a](https://x.example/a.png)$ 结束",
+    "expectReject": true,
+    "note": "公式内的外链图片：规则 v1.0.7 第 11 条撤销公式豁免，拒绝"
+  },
+  {
+    "id": "math-block-image",
+    "markdown": "$$\n![a](https://x.example/a.png)\n$$\n",
+    "expectReject": true,
+    "note": "$$…$$ 内的外链图片：拒绝"
+  },
+  {
+    "id": "math-currency-evil",
+    "markdown": "花了 $5 买书 ![](http://evil/x.png) 又花了 $10",
+    "expectReject": true,
+    "note": "成对 $ 被 remark-math 解析成 inlineMath，中间的外链图不再豁免：拒绝（第 11 条实测绕过）"
+  },
+  {
+    "id": "math-image-reference",
+    "markdown": "$![x][ref]$",
+    "expectReject": true,
+    "note": "公式内的 imageReference 写法：保守扫描命中，拒绝"
+  },
+  {
+    "id": "math-image-shortcut",
+    "markdown": "$![x]$",
+    "expectReject": true,
+    "note": "公式内的快捷式 ![x]：保守扫描命中，拒绝"
+  },
+  {
+    "id": "math-html-image-tag",
+    "markdown": "$<image href=x>$",
+    "expectReject": true,
+    "note": "公式内的 <image>：标签名边界正则命中，拒绝"
+  },
+  {
+    "id": "math-html-img",
+    "markdown": "$a <img src=\"https://x.example/a.png\"> b$",
+    "expectReject": true,
+    "note": "公式内的 <img>：拒绝"
+  },
+  {
+    "id": "math-block-html-svg",
+    "markdown": "$$\n<svg/onload=x>\n$$\n",
+    "expectReject": true,
+    "note": "$$ 内的 <svg：标签正则命中，拒绝"
+  },
+  {
+    "id": "math-image-attachment",
+    "markdown": "$![](attachment://abc)$",
+    "expectReject": false,
+    "note": "公式内的 attachment:// 图片：扫描的负向先行断言放行，重新解析也放行，不拒绝"
+  },
+  {
+    "id": "math-image-nonattachment-lookalike",
+    "markdown": "$![](attachment:/abc)$",
+    "expectReject": true,
+    "note": "只有 attachment:// 才放行：attachment:/ 拒绝"
+  },
+  {
+    "id": "math-plain-lt",
+    "markdown": "$a<b$",
+    "expectReject": false,
+    "note": "普通公式 a<b：不拒绝"
+  },
+  {
+    "id": "math-plain-lt-spaces",
+    "markdown": "$a < b$",
+    "expectReject": false,
+    "note": "普通公式 a < b：不拒绝"
+  },
+  {
+    "id": "math-plain-frac",
+    "markdown": "$\\frac{1}{2}$",
+    "expectReject": false,
+    "note": "普通公式：不拒绝"
+  },
+  {
+    "id": "math-plain-power",
+    "markdown": "$x^2$",
+    "expectReject": false,
+    "note": "普通公式：不拒绝"
+  },
+  {
+    "id": "math-plain-link-like",
+    "markdown": "$[a](b)$",
+    "expectReject": false,
+    "note": "公式里的 [a](b)（没有 !）：不拒绝"
+  },
+  {
+    "id": "math-block-plain",
+    "markdown": "$$\n\\int_0^1 x\\,dx = \\frac{1}{2}\n$$\n",
+    "expectReject": false,
+    "note": "普通块级公式：不拒绝"
+  },
+  {
+    "id": "math-includegraphics-command",
+    "markdown": "$$\n\\includegraphics{https://x.example/a.png}\n$$\n",
+    "expectReject": false,
+    "note": "TeX 命令 \\includegraphics 不是 Markdown 图片：校验不拒绝，渲染端由 KaTeX trust:false 禁用"
+  },
+  {
+    "id": "math-currency-plain",
+    "markdown": "花了 $5 买书又花了 $10",
+    "expectReject": false,
+    "note": "货币写法本身不受影响"
+  },
+  {
+    "id": "html-image-block",
+    "markdown": "<image href=\"https://x.example/a.png\">",
+    "expectReject": true,
+    "note": "裸 HTML <image>（block）：规则 v1.0.7 第 12 条，拒绝"
+  },
+  {
+    "id": "html-image-inline",
+    "markdown": "文字 <image href=\"https://x.example/a.png\"> 文字",
+    "expectReject": true,
+    "note": "裸 HTML <image>（inline）：规则 v1.0.7 第 12 条，拒绝"
+  },
+  {
+    "id": "html-image-in-fence",
+    "markdown": "```\n<image href=x>\n```\n",
+    "expectReject": false,
+    "note": "围栏内的 <image>：代码，豁免"
+  },
+  {
+    "id": "html-image-in-inline-code",
+    "markdown": "写 `<image href=x>`",
+    "expectReject": false,
+    "note": "行内代码内的 <image>：代码，豁免"
+  },
+  {
+    "id": "html-image-uppercase",
+    "markdown": "<IMAGE HREF=x>",
+    "expectReject": true,
+    "note": "大写 <IMAGE>：拒绝"
+  },
+  {
+    "id": "tagname-imagery-not-image",
+    "markdown": "<imagery>",
+    "expectReject": false,
+    "note": "标签名边界：<imagery> 不是 <image>，不拒绝"
+  },
+  {
+    "id": "image-attachment-uppercase-scheme",
+    "markdown": "![图](ATTACHMENT://abc)",
+    "expectReject": true,
+    "note": "只有小写 attachment:// 放行（与渲染端一致），大写协议名拒绝"
+  },
+  {
+    "id": "math-inner-code-image-syntax",
+    "markdown": "$`![x](http://a)`$",
+    "expectReject": true,
+    "note": "raw scan on math value covers inner code too (agreed with backend)"
+  }
+]

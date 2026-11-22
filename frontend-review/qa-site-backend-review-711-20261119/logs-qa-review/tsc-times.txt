@@ -1,0 +1,2 @@
+=== tsc --noEmit start: 2026-11-19 03:52:21 PST ===
+tsc end: 2026-11-19 03:52:24 PST exit=0

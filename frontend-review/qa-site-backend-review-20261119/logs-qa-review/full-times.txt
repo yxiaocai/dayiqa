@@ -1,0 +1,10 @@
+=== full npm test start: 2026-11-19 03:40:55 PST ===
+other live run DBs at start:
+             datname              
+----------------------------------
+ qa_site
+ qa_site_test
+ qa_site_test_run_208929_bc8e0ce4
+(3 rows)
+
+full end: 2026-11-19 03:42:31 PST exit=0

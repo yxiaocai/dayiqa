@@ -1,0 +1,10 @@
+批次：2026-11-19 batch02（通知/搜索补齐；非 03:36 旧包）
+来源：/workspace/qa-site-frontend-20261119-batch02.zip
+解压时间：2026-11-19 03:54 PT（America/Los_Angeles）
+zip：size=250646 bytes；mtime=2026-11-19 03:49:24 PT；sha256=11aa607a852170ac2498cc88c1d7fad4586076b409c461db7452e1e036479519
+manifest：/workspace/qa-site-frontend-20261119-batch02.manifest.md；size=6815；sha256=210299d92a0a57a86bbb8c8a3e19e9f97f3416622257600a3926620d10445ed9
+docs：/workspace/qa-site-frontend-20261119-batch02-docs/
+  prd-rules-v1.0.md size=54795 mtime=2026-11-19 03:31:39 PT sha256=a0486e78c91c2ae7aa71afb37beeb0e2346eb92864c5bf2b70d13cddb579d3b4
+  api.md size=130004 mtime=2026-11-19 03:39:22 PT sha256=66f5d9b0f657c5821ecacc170efa6a2365a816916a7a087743e0cf186f55ca92
+判定依据：本批固定 a048 规则 + 本批 api 快照；不用第 15.10 条（hash 195d…）重判。
+说明：03:36 旧包（240970，sha256 1349bbc1…）为先前固定过程包，不再称作 batch02。

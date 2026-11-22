@@ -1,0 +1,90 @@
+
+> dayi-qa-backend@1.0.0 test
+> jest --runInBand --runTestsByPath test/qa-content.e2e-spec.ts
+
+PostgreSQL 已启动，端口 5432
+warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+For more information, see: https://pris.ly/prisma-config
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "qa_site_test_run_189218_33401265", schema "public" at "127.0.0.1:5432"
+
+2 migrations found in prisma/migrations
+
+Applying migration `20261110000000_init`
+Applying migration `20261111000000_questions_hidden_at`
+
+┌─────────────────────────────────────────────────────────┐
+│  Update available 6.19.3 -> 8.0.0-rc.34                 │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261110000000_init/
+    └─ migration.sql
+  └─ 20261111000000_questions_hidden_at/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+PASS test/qa-content.e2e-spec.ts (18.698 s)
+  问答正式验收：answer
+    ✓ 创建、分页列表、作者编辑、作者软删；按定义重算计数 (454 ms)
+    ✓ 未登录：创建、列表、修改、删除、管理动作均不可越权 (261 ms)
+    ✓ 外人：创建、列表、修改、删除、管理动作均不可越权 (305 ms)
+    ✓ 管理员前台：创建、列表、修改、删除、管理动作均不可越权 (286 ms)
+    ✓ 未任教老师：创建、列表、修改、删除、管理动作均不可越权 (293 ms)
+    ✓ 其他学生和老师均不能改写；学生不能删除别人或执行管理动作 (319 ms)
+    ✓ 隐藏、取消隐藏、软删、恢复互相独立且幂等；老师和作者可见隐藏项，其他学生不可见 (415 ms)
+    ✓ includeDeleted 权限矩阵及正文可恢复查看；不影响计数 (350 ms)
+    ✓ 后台恢复一次清两状态；非管理员404、未登录401 (310 ms)
+    ✓ draft 禁止创建，规则15.3/4；归档解除后恢复可写 (262 ms)
+    ✓ archived 禁止创建，规则15.3/4；归档解除后恢复可写 (332 ms)
+    ✓ closed 禁止创建，规则15.3/4；归档解除后恢复可写 (299 ms)
+    ✓ 所属问题软删后一切前台写操作404，老师恢复问题后可继续；隐藏问题仅作者/老师可写 (402 ms)
+    ✓ Markdown创建 reason、修改整单拒绝、非公式代码豁免、公式不豁免 (404 ms)
+  问答正式验收：question-comment
+    ✓ 创建、分页列表、作者编辑、作者软删；按定义重算计数 (344 ms)
+    ✓ 未登录：创建、列表、修改、删除、管理动作均不可越权 (303 ms)
+    ✓ 外人：创建、列表、修改、删除、管理动作均不可越权 (315 ms)
+    ✓ 管理员前台：创建、列表、修改、删除、管理动作均不可越权 (308 ms)
+    ✓ 未任教老师：创建、列表、修改、删除、管理动作均不可越权 (319 ms)
+    ✓ 其他学生和老师均不能改写；学生不能删除别人或执行管理动作 (370 ms)
+    ✓ 隐藏、取消隐藏、软删、恢复互相独立且幂等；老师和作者可见隐藏项，其他学生不可见 (450 ms)
+    ✓ includeDeleted 权限矩阵及正文可恢复查看；不影响计数 (315 ms)
+    ✓ 后台恢复一次清两状态；非管理员404、未登录401 (311 ms)
+    ✓ draft 禁止创建，规则15.3/4；归档解除后恢复可写 (251 ms)
+    ✓ archived 禁止创建，规则15.3/4；归档解除后恢复可写 (343 ms)
+    ✓ closed 禁止创建，规则15.3/4；归档解除后恢复可写 (256 ms)
+    ✓ 所属问题软删后一切前台写操作404，老师恢复问题后可继续；隐藏问题仅作者/老师可写 (407 ms)
+    ✓ Markdown创建 reason、修改整单拒绝、非公式代码豁免、公式不豁免 (425 ms)
+    ✓ 两级追问：可回复一级，不能回复二级/跨目标/不存在的parentId (335 ms)
+  问答正式验收：answer-comment
+    ✓ 创建、分页列表、作者编辑、作者软删；按定义重算计数 (330 ms)
+    ✓ 未登录：创建、列表、修改、删除、管理动作均不可越权 (276 ms)
+    ✓ 外人：创建、列表、修改、删除、管理动作均不可越权 (287 ms)
+    ✓ 管理员前台：创建、列表、修改、删除、管理动作均不可越权 (290 ms)
+    ✓ 未任教老师：创建、列表、修改、删除、管理动作均不可越权 (285 ms)
+    ✓ 其他学生和老师均不能改写；学生不能删除别人或执行管理动作 (323 ms)
+    ✓ 隐藏、取消隐藏、软删、恢复互相独立且幂等；老师和作者可见隐藏项，其他学生不可见 (384 ms)
+    ✓ includeDeleted 权限矩阵及正文可恢复查看；不影响计数 (324 ms)
+    ✓ 后台恢复一次清两状态；非管理员404、未登录401 (300 ms)
+    ✓ draft 禁止创建，规则15.3/4；归档解除后恢复可写 (251 ms)
+    ✓ archived 禁止创建，规则15.3/4；归档解除后恢复可写 (331 ms)
+    ✓ closed 禁止创建，规则15.3/4；归档解除后恢复可写 (266 ms)
+    ✓ 所属问题软删后一切前台写操作404，老师恢复问题后可继续；隐藏问题仅作者/老师可写 (338 ms)
+    ✓ Markdown创建 reason、修改整单拒绝、非公式代码豁免、公式不豁免 (402 ms)
+    ✓ 两级追问：可回复一级，不能回复二级/跨目标/不存在的parentId (326 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       44 passed, 44 total
+Snapshots:   0 total
+Time:        18.75 s
+Ran all test suites within paths "test/qa-content.e2e-spec.ts".

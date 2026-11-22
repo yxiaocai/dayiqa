@@ -1,0 +1,71 @@
+
+> dayi-qa-backend@1.0.0 test
+> jest --runInBand --runTestsByPath test/qa-state.e2e-spec.ts
+
+PostgreSQL 已在运行
+warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+For more information, see: https://pris.ly/prisma-config
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "qa_site_test_run_200676_7ba82fc6", schema "public" at "127.0.0.1:5432"
+
+2 migrations found in prisma/migrations
+
+Applying migration `20261110000000_init`
+Applying migration `20261111000000_questions_hidden_at`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261110000000_init/
+    └─ migration.sql
+  └─ 20261111000000_questions_hidden_at/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+PASS test/qa-state.e2e-spec.ts (13.205 s)
+  问答状态、计数、采纳与并发正式验收
+    ✓ 规则15.2：提问者、老师不能采纳自己；老师可以采提问者自答 (412 ms)
+    ✓ 采纳幂等、改采与取消；新旧作者均收到通知，重复不发；closed始终保持closed (308 ms)
+    ✓ 已采纳回答hide自动取消：closed保持closed，恢复不重新采纳；作者锁定编辑/删除 (341 ms)
+    ✓ 已采纳回答delete自动取消：closed保持closed，恢复不重新采纳；作者锁定编辑/删除 (314 ms)
+    ✓ 不可采纳隐藏/软删回答，不能采纳其他问题的回答 (312 ms)
+    ✓ 规则15.1：问题已软删hide/unhide404；前台恢复只清软删，后台一次清两状态；后台列表权限 (381 ms)
+    ✓ 归档问题管理动作409；后台取消归档后恢复可写，且不扩展归档字段编辑 (316 ms)
+    ✓ 计数：直属追问+有效回答下有效追问；回答失效期间其下追问变动只改回答计数，恢复时补回 (385 ms)
+    ✓ 并发隐藏/删除/恢复同回答与追问：每一轮明细重算一致，不重复扣减或出现负数 (557 ms)
+    ✓ 问题与回答点赞并发PUT/DELETE幂等，不能赞自己；官方标识可取消，不等于采纳且不发通知 (501 ms)
+    ✓ 并发置顶上限3、取消置顶释放；并发采纳最终只有一条 (378 ms)
+    ✓ 我的问题/回答只返回仍在籍课程，退出后不再出现 (299 ms)
+    规则15.9隐藏状态与归档恢复约束
+      ✓ 内部状态open隐藏时不能改status，先unhide后按实际采纳重开 (340 ms)
+      ✓ 内部状态answered隐藏时不能改status，先unhide后按实际采纳重开 (341 ms)
+      ✓ 内部状态closed隐藏时不能改status，先unhide后按实际采纳重开 (346 ms)
+      ✓ 隐藏限制只针对status，作者/老师仍可回答、两类追问、点赞和采纳 (492 ms)
+      ✓ 归档课程frontend仅可单独status:active，先恢复再编辑，其它归档例外不变 (374 ms)
+      ✓ 归档课程admin仅可单独status:active，先恢复再编辑，其它归档例外不变 (358 ms)
+      隐藏问题PATCH status:open
+        ✓ 作者应返回stu对应状态且不写入 (296 ms)
+        ✓ 共同授课应返回co对应状态且不写入 (295 ms)
+        ✓ 负责人应返回owner对应状态且不写入 (289 ms)
+        ✓ 其他学生应返回stu2对应状态且不写入 (274 ms)
+        ✓ 非成员应返回outsider对应状态且不写入 (275 ms)
+        ✓ 未任教老师应返回otherTeacher对应状态且不写入 (280 ms)
+        ✓ 管理员前台应返回admin对应状态且不写入 (280 ms)
+        ✓ 未登录应返回null对应状态且不写入 (276 ms)
+      隐藏问题PATCH status:closed
+        ✓ 作者应返回stu对应状态且不写入 (270 ms)
+        ✓ 共同授课应返回co对应状态且不写入 (281 ms)
+        ✓ 负责人应返回owner对应状态且不写入 (252 ms)
+        ✓ 其他学生应返回stu2对应状态且不写入 (257 ms)
+        ✓ 非成员应返回outsider对应状态且不写入 (269 ms)
+        ✓ 未任教老师应返回otherTeacher对应状态且不写入 (281 ms)
+        ✓ 管理员前台应返回admin对应状态且不写入 (292 ms)
+        ✓ 未登录应返回null对应状态且不写入 (292 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       34 passed, 34 total
+Snapshots:   0 total
+Time:        13.241 s
+Ran all test suites within paths "test/qa-state.e2e-spec.ts".

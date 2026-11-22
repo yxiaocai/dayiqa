@@ -1,0 +1,161 @@
+
+> dayi-qa-backend@1.0.0 test
+> jest --runInBand --runTestsByPath test/markdown-shared-cases.e2e-spec.ts
+
+warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+For more information, see: https://pris.ly/prisma-config
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "qa_site_test_run_212718_73324577", schema "public" at "127.0.0.1:5432"
+
+2 migrations found in prisma/migrations
+
+Applying migration `20261110000000_init`
+Applying migration `20261111000000_questions_hidden_at`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261110000000_init/
+    └─ migration.sql
+  └─ 20261111000000_questions_hidden_at/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+PASS test/markdown-shared-cases.e2e-spec.ts
+  Markdown 外链图片：前后端共用样例
+    ✓ 样例文件结构合法，id 唯一 (14 ms)
+    ✓ fence-backtick-img (5 ms)
+    ✓ fence-backtick-lang-html-img (1 ms)
+    ✓ fence-tilde-img (1 ms)
+    ✓ fence-unclosed-backtick (1 ms)
+    ✓ fence-unclosed-tilde (1 ms)
+    ✓ fence-longer-closing
+    ✓ indented-code-spaces (2 ms)
+    ✓ indented-code-tab (1 ms)
+    ✓ inline-code-image (1 ms)
+    ✓ inline-code-html-img
+    ✓ inline-code-double-backtick (1 ms)
+    ✓ image-https (1 ms)
+    ✓ image-http
+    ✓ image-https-uppercase-scheme (1 ms)
+    ✓ image-protocol-relative (1 ms)
+    ✓ image-data-uri
+    ✓ image-relative-path (1 ms)
+    ✓ image-empty-url
+    ✓ image-with-title (1 ms)
+    ✓ image-inside-link (2 ms)
+    ✓ image-in-blockquote (1 ms)
+    ✓ image-in-list (1 ms)
+    ✓ image-after-closed-fence (1 ms)
+    ✓ image-after-inline-code (8 ms)
+    ✓ image-after-math (2 ms)
+    ✓ image-attachment
+    ✓ image-attachment-with-text (1 ms)
+    ✓ image-reference-https-def (1 ms)
+    ✓ image-reference-attachment-def (1 ms)
+    ✓ image-reference-undefined (1 ms)
+    ✓ image-reference-collapsed
+    ✓ image-reference-shortcut
+    ✓ image-reference-in-fence (1 ms)
+    ✓ html-img-block
+    ✓ html-img-inline
+    ✓ html-img-in-fence (1 ms)
+    ✓ html-img-in-inline-code
+    ✓ html-picture-block (1 ms)
+    ✓ html-picture-inline
+    ✓ html-picture-in-fence (1 ms)
+    ✓ html-picture-in-inline-code
+    ✓ html-source-block (1 ms)
+    ✓ html-source-inline
+    ✓ html-source-in-fence (1 ms)
+    ✓ html-source-in-inline-code
+    ✓ html-svg-block (1 ms)
+    ✓ html-svg-inline
+    ✓ html-svg-in-fence
+    ✓ html-svg-in-inline-code
+    ✓ html-img-uppercase
+    ✓ html-img-mixedcase-inline (1 ms)
+    ✓ html-svg-uppercase
+    ✓ html-img-relative-src (1 ms)
+    ✓ html-img-attachment-src
+    ✓ html-img-in-indented-code
+    ✓ html-img-in-blockquote (1 ms)
+    ✓ html-other-tags
+    ✓ link-plain (1 ms)
+    ✓ link-autolink
+    ✓ link-gfm-bare (2 ms)
+    ✓ link-reference
+    ✓ link-to-image-file (1 ms)
+    ✓ text-exclaim-brackets (1 ms)
+    ✓ text-escaped-image
+    ✓ text-empty (1 ms)
+    ✓ text-plain
+    ✓ tagname-sourced-not-source-block
+    ✓ tagname-sourced-not-source-inline (1 ms)
+    ✓ tagname-imgx-not-img
+    ✓ tagname-pictures-not-picture
+    ✓ tagname-svg-slash-onload (1 ms)
+    ✓ tagname-img-newline-attr (1 ms)
+    ✓ tagname-img-at-eof
+    ✓ tagname-img-at-eof-after-block (1 ms)
+    ✓ tagname-space-after-lt
+    ✓ tagname-img-self-closing
+    ✓ tagname-img-in-inline-code-eof (1 ms)
+    ✓ tagname-img-in-fence-eof
+    ✓ math-inline-image (1 ms)
+    ✓ math-block-image (1 ms)
+    ✓ math-currency-evil (1 ms)
+    ✓ math-image-reference (1 ms)
+    ✓ math-image-shortcut
+    ✓ math-html-image-tag (1 ms)
+    ✓ math-html-img
+    ✓ math-block-html-svg (1 ms)
+    ✓ math-image-attachment (1 ms)
+    ✓ math-image-nonattachment-lookalike
+    ✓ math-plain-lt (1 ms)
+    ✓ math-plain-lt-spaces
+    ✓ math-plain-frac
+    ✓ math-plain-power (1 ms)
+    ✓ math-plain-link-like
+    ✓ math-block-plain (1 ms)
+    ✓ math-includegraphics-command (1 ms)
+    ✓ math-currency-plain
+    ✓ html-image-block (1 ms)
+    ✓ html-image-inline
+    ✓ html-image-in-fence (1 ms)
+    ✓ html-image-in-inline-code
+    ✓ html-image-uppercase
+    ✓ tagname-imagery-not-image (1 ms)
+    ✓ image-attachment-uppercase-scheme
+    ✓ math-inner-code-image-syntax
+    ✓ image-reference-undefined-collapsed
+    ✓ image-reference-undefined-shortcut
+    ✓ image-reference-undefined-split-text (1 ms)
+    ✓ image-reference-collapsed-attachment-def
+    ✓ image-reference-shortcut-attachment-def (1 ms)
+    ✓ image-reference-undefined-inline-code
+    ✓ image-reference-undefined-in-fence
+    ✓ math-image-reference-collapsed-undefined
+    ✓ math-image-reference-collapsed-defined (1 ms)
+    ✓ math-image-reference-shortcut-defined (1 ms)
+    ✓ math-image-reference-attachment-def
+    ✓ math-texttt-image
+    ✓ link-inline-plain
+    ✓ link-shortcut-reference (1 ms)
+    ✓ link-collapsed-reference (1 ms)
+    ✓ link-reference-undefined
+    ✓ bang-followed-by-text (1 ms)
+    ✓ bang-then-space-link (1 ms)
+    ✓ image-attachment-inline
+    ✓ text-escaped-image-reference (1 ms)
+    ✓ text-double-backslash-image
+    ✓ math-image-reference-shortcut-attachment-def (1 ms)
+    ✓ text-exclaim-space-brackets
+
+Test Suites: 1 passed, 1 total
+Tests:       128 passed, 128 total
+Snapshots:   0 total
+Time:        0.484 s
+Ran all test suites within paths "test/markdown-shared-cases.e2e-spec.ts".

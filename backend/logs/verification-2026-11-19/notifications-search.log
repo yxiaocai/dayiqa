@@ -1,0 +1,43 @@
+
+> dayi-qa-backend@1.0.0 test
+> jest --runInBand --runTestsByPath test/qa-notifications-search.e2e-spec.ts
+
+PostgreSQL 已在运行
+warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+For more information, see: https://pris.ly/prisma-config
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "qa_site_test_run_190544_716f3e41", schema "public" at "127.0.0.1:5432"
+
+2 migrations found in prisma/migrations
+
+Applying migration `20261110000000_init`
+Applying migration `20261111000000_questions_hidden_at`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261110000000_init/
+    └─ migration.sql
+  └─ 20261111000000_questions_hidden_at/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+PASS test/qa-notifications-search.e2e-spec.ts
+  通知与搜索正式HTTP验收
+    ✓ 通知：new_answer不通知自己，直属追问去重通知回答者/提问者，回答下追问只通知回答者与提问者 (459 ms)
+    ✓ 通知：分页、未读数、标记已读幂等、read-all与删除；他人操作404，未登录401 (389 ms)
+    ✓ 通知读取时重新判权：hide后不返回标题或正文；不泄露匿名提问者 (346 ms)
+    ✓ 通知读取时重新判权：delete后不返回标题或正文；不泄露匿名提问者 (326 ms)
+    ✓ 通知读取时重新判权：leave后不返回标题或正文；不泄露匿名提问者 (284 ms)
+    ✓ member_removed读取自始通用不可点击，无问题标题 (212 ms)
+    ✓ 搜索：空白400、不登录401、大小写不敏感子串；只搜问题标题/正文、不搜回答，snippet不插HTML高亮 (291 ms)
+    ✓ 搜索通配符按字面；学生匿名打码/隐藏与软删过滤；后台含隐藏，软删需显式开启 (330 ms)
+    ✓ 搜索范围 courseId/classId/tag 与每分钟第31次429；空白不耗额度 (540 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        4.707 s
+Ran all test suites within paths "test/qa-notifications-search.e2e-spec.ts".

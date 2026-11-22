@@ -1,0 +1,43 @@
+
+> dayi-qa-backend@1.0.0 test
+> jest --runInBand
+
+warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+For more information, see: https://pris.ly/prisma-config
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "qa_site_test_run_219929_8976b46a", schema "public" at "127.0.0.1:5432"
+
+2 migrations found in prisma/migrations
+
+Applying migration `20261110000000_init`
+Applying migration `20261111000000_questions_hidden_at`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261110000000_init/
+    └─ migration.sql
+  └─ 20261111000000_questions_hidden_at/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+PASS test/courses.e2e-spec.ts (17.207 s)
+PASS test/auth.e2e-spec.ts
+PASS test/members.e2e-spec.ts (9.903 s)
+PASS test/qa-questions-core.e2e-spec.ts (15.264 s)
+PASS test/v106.e2e-spec.ts (5.433 s)
+PASS test/markdown-images.e2e-spec.ts
+PASS test/infra.e2e-spec.ts
+PASS test/admin.e2e-spec.ts
+PASS test/qa-content.e2e-spec.ts (13.702 s)
+PASS test/qa-notifications-search.e2e-spec.ts
+PASS test/course-access.e2e-spec.ts
+PASS test/markdown-shared-cases.e2e-spec.ts
+PASS test/qa-state.e2e-spec.ts (16.59 s)
+
+Test Suites: 13 passed, 13 total
+Tests:       711 passed, 711 total
+Snapshots:   0 total
+Time:        94.258 s
+Ran all test suites.

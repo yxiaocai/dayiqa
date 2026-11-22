@@ -1,0 +1,8 @@
+=== full npm test start: 2026-11-19 03:48:59 PST ===
+dbs before full:
+   datname    
+--------------
+ qa_site
+ qa_site_test
+(2 rows)
+

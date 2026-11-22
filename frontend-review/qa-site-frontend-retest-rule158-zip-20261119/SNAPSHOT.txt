@@ -1,0 +1,5 @@
+批次：15.8 过程包（非最终包）
+来源：/workspace/qa-site-frontend.zip（解压当时）
+解压时间：2026-11-19 03:30 PT（America/Los_Angeles）
+记录（解压当时）：size=237209 bytes；mtime=2026-11-19 03:28:23 PT；sha256=b377fb85d15cf74a619a1a8e3da7340658d87407df5363f436b8b7227f16b994；md5=11dd7135061b0045eb8b5c6354cbc7c0
+说明：原 zip 已被后续正式包覆盖，本目录为当时独立解压副本，保留不覆盖。

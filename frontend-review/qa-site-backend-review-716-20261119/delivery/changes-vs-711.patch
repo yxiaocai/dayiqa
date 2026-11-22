@@ -1,0 +1,134 @@
+--- 711/backend/README.md
++++ 716/backend/README.md
+@@ -87,7 +87,7 @@
+ Markdown 外链图片校验（纯函数）/ 课程、邀请码、加入、后台课程、成员、班级、老师、转让（每个接口的成功路径与规则表里的每个错误码，
+ 以及并发：同时重置邀请码、并发加入、并发恢复、并发添加老师、并发转让）。
+ v1.0.6 / v1.0.7 专项（`test/v106.e2e-spec.ts`、`test/markdown-images.e2e-spec.ts`）：无效码各情形 400 与第 6 次 429、归档放行 / 409 清单逐项、后台两个 DELETE、班级不存在 400、`includeRemoved`、`memberCount` 口径、
+-Markdown 代码豁免（围栏、`~~~`、缩进、行内、双反引号、未闭合围栏、GFM 表格）与代码外仍拒绝、混合整单拒绝；公式内的外链 / data: / 被禁标签 / 引用式 / `![x]` 一律拒、正常公式（`$a<b$`、`$\frac{1}{2}$`、`$[a](b)$`、`$5`）放行；前后端共用样例 `shared/markdown-image-cases.json` 逐条对跑。2026-11-19 最终采纳增量后实际验证：13 个套件、711 条测试全部通过（相对607条基线累计新增104条正式HTTP e2e）。本最终版本定向/全量/build/tsc各1次；694条是最终采纳增量前版本，672条三连/双进程是更早版本，均不计入本版次数。历史结果、当前版本验证及未覆盖项见 `docs/PROGRESS-2026-11-11.md`；并非宣称所有端点的完整笛卡尔权限矩阵均已覆盖。
++Markdown 代码豁免（围栏、`~~~`、缩进、行内、双反引号、未闭合围栏、GFM 表格）与代码外仍拒绝、混合整单拒绝；公式内的外链 / data: / 被禁标签 / 引用式 / `![x]` 一律拒、正常公式（`$a<b$`、`$\frac{1}{2}$`、`$[a](b)$`、`$5`）放行；前后端共用样例 `shared/markdown-image-cases.json` 逐条对跑。2026-11-19 规则15.10增量实际验证：13 个套件、716 条测试全部通过（本增量新增5条正式HTTP e2e，仅测试与文档变更）。本版定向66/全量716/build/tsc各1次，共享127例未skip；711固定双包验收是前版，不计入本增量验证，694及672旧三连/并发也不计入。历史结果、当前版本验证及未覆盖项见 `docs/PROGRESS-2026-11-11.md`；并非宣称所有端点的完整笛卡尔权限矩阵均已覆盖。
+ 
+ **可注入时钟**：`src/common/clock/clock.ts` 的 `CLOCK` 令牌。涉及「以服务端记录的时间点做边界判断」的逻辑（refresh 旋转时间、邀请码过期）
+ 都从它取时间；e2e 用 `TestClock`（`test/helpers.ts`，`ctx.clock.freeze()` / `advance(ms)`）覆盖，不真等。
+@@ -237,7 +237,7 @@
+ `test/qa-state.e2e-spec.ts` 新增22条（该版34条），定向命令 `npm test -- --runTestsByPath test/qa-state.e2e-spec.ts` 实跑1次34/34；`npm test` 新代码实跑1次13套件694/694；`npm run build` 与 `npx tsc --noEmit -p tsconfig.json` 各实跑1次通过。无断言失败。日志独立存 `logs/verification-2026-11-19-rule15-9/`。**新代码未做三连和双进程；上文3次全量/1组双进程是15.9前的672条版本。**
+ 
+ 
+-### 采纳与通知最终增量验证（2026-11-19，PST；当前711条版本）
++### 采纳与通知最终增量验证（2026-11-19，PST；历史711条版本）
+ 
+ 只读核对PRD可见性/采纳/通知规则无冲突后，按PM确认最小修复：采纳隐藏/软删回答，有采纳权限且可见返回409 INVALID_STATE，不可见优先404；可见但无采纳资格仍403。通知实现未改，api.md §12明确原作者的acceptance_changed.entityId为原回答id，新作者answer_accepted.entityId为新回答id。
+ 
+@@ -247,4 +247,11 @@
+ - `npm test`：1次，13套件711/711通过，失败0。
+ - `npm run build`、`npx tsc --noEmit -p tsconfig.json`：各1次通过。
+ 
+-独立日志：`logs/verification-2026-11-19-acceptance-final/`（state.log、full.log、build.log、tsc.log、results.txt）。**当前711条版本未做三连/双进程；694条仅有前一版定向/全量各1次，672条才有旧三连/并发记录。** 更完整的未覆盖边界见进度文件，不宣称所有角色×状态组合已穷尽。
++独立日志：`logs/verification-2026-11-19-acceptance-final/`（state.log、full.log、build.log、tsc.log、results.txt）。**该历史711条版本未做三连/双进程；694条仅有前一版定向/全量各1次，672条才有旧三连/并发记录。** 更完整的未覆盖边界见进度文件，不宣称所有角色×状态组合已穷尽。
++
++
++### 规则15.10最小增量（2026-11-19，PST；当前716条版本）
++
++已只读核实PRD第66–68行。业务源码和依赖均不改；`test/qa-questions-core.e2e-spec.ts`新增5条：非隐藏问题的非作者本课老师混status+title/body（各含实际不同/同值）403、问题整行/课程/标签关联/通知保持不变；已有非空editedAt后老师关闭、作者重开均保持原时间。api.md §6.3引用规则第15条第10款，明确合法请求的业务优先级；非法DTO先400保持原样。
++
++本增量独立执行各1次：`npm test -- --runTestsByPath test/qa-questions-core.e2e-spec.ts` 66/66；`npm test` 13套件716/716、失败0、跳过0（共享127例及结构断言参与）；`npm run build`、`npx tsc --noEmit -p tsconfig.json`均exit0。日志：`logs/verification-2026-11-19-rule15-10/`。711固定双包历史验收不代表本增量，未做本版三连/并发；本增量仍待PM另安排验收。
+--- 711/backend/docs/PROGRESS-2026-11-11.md
++++ 716/backend/docs/PROGRESS-2026-11-11.md
+@@ -2,7 +2,28 @@
+ 
+ > 本节为当前状态，文末保留 2026-11-11 暂停快照，仅供历史追溯，旧「未开始」清单不代表当前状态。本轮仅修改 backend 本地文件，未创建/克隆仓库、未 push、未修改只读 PRD、未联系其他 agent。
+ 
+-## 最终采纳增量与当前验证（711条版本；2026-11-19 PST）
++## 当前：规则15.10最小增量（716条；2026-11-19 PST）
++
++已重新Read只读PRD第66–68行。只改测试与文档，不改src、依赖、PRD；711主包/fixture补充包及旧目录保持冻结原样。711已验收是前版验收，**不是本增量验证或验收**。
++
++- `test/qa-questions-core.e2e-spec.ts`新增5条正式HTTP用例：title/body分别实际不同与同值的4种混status请求，非隐藏问题的非作者本课老师均403 FORBIDDEN；失败前后问题整行（含状态、editedAt、updatedAt、计数）、课程、标签关联、通知完全一致。另1条先由作者真实编辑产生非空editedAt，再推进时钟，老师仅status关闭、作者仅status重开均保持原时间。
++- api.md §6.3引用规则第15条第10款，说明仅status不打编辑时间、同值内容混status仍403；合法请求业务可见性优先404、隐藏含status按15.9，非法DTO仍先400，不扩展权限。README/STATUS同步本次真实数字。
++- 业务源码、依赖与配置对比冻结711无差异，最终交付manifest和diff另附逐文件hash证据。核心行为无需修复，未发现新增失败。
++
++工作目录 `/workspace/dayi-qa/backend`，独立日志 `logs/verification-2026-11-19-rule15-10/`：
++
++| 精确命令 | 本增量实际次数 | 结果 | 日志 |
++| --- | --- | --- | --- |
++| `npm test -- --runTestsByPath test/qa-questions-core.e2e-spec.ts` | 1 | 66/66、exit0、17.617s | targeted.log |
++| `npm test` | 1 | 13套件716/716、失败0、跳过0、exit0、94.223s | full.log |
++| `npm run build` | 1 | exit0 | build.log |
++| `npx tsc --noEmit -p tsconfig.json` | 1 | exit0 | tsc.log |
++
++input-check.json及validation-summary.json记录共享fixture运行前后SHA256一致、127案例；full.log明确共享样例套件PASS（127案例+结构断言）。无本版三连/双进程，不借用711/694/672次数。
++
++本增量变动仅5文件：上述测试、docs/api.md、README.md、docs/STATUS-api-v1.0.7-sync.md、本进度文件。最小范围之外的矩阵不扩展，仍待PM单独安排716版增量验收。
++
++## 最终采纳增量历史验证（711条前版本；2026-11-19 PST）
+ 
+ 已只读核对PRD第5节隐藏/软删可见性、第6节采纳及双方通知与15.8；未发现要求此场景400的冲突。依据PM本轮明确确认，不改PRD、不自行增加契约。
+ 
+--- 711/backend/docs/STATUS-api-v1.0.7-sync.md
++++ 716/backend/docs/STATUS-api-v1.0.7-sync.md
+@@ -82,3 +82,10 @@
+ 已只读核对PRD规则第5节可见性、第6节采纳资格/更改通知、15.8，未见要求采纳隐藏/软删回答返回400的冲突。按PM本轮确认：§1.2、§10统一目标可见且有采纳权限409 INVALID_STATE，不可见优先404（软删仍按原规则）；可见但无采纳资格仍403。§12明确acceptance_changed.entityId是被换掉的原回答id，answer_accepted.entityId是新被采纳回答id，现有通知实现原本如此，无需改通知代码。
+ 
+ 正式HTTP断言：test/qa-state.e2e-spec.ts「采纳不可用回答与改采通知最终契约」。最终版本次数独立记录于进度文件，694条版本验证不计入本次。
++
++
++## 规则15.10增量同步（2026-11-19，PST）
++
++已只读核实PRD第66–68行，api.md §6.3新增「规则第15条第10款」引用：仅status保留editedAt，标题/正文实际变化才更新；非隐藏问题非作者本课老师混status+title/body（含同值）403整单拒绝。合法请求不可见优先404、隐藏含status仍按15.9；非法DTO先400不变。不扩展字段权限，业务源码/依赖未改。
++
++`test/qa-questions-core.e2e-spec.ts`新增5条；本增量定向66、全量716（13套件、共享127例不skip）、build、tsc各1次成功。日志独立在logs/verification-2026-11-19-rule15-10/。711双包历史验收不计本增量验证；待另安排增量验收。
+--- 711/backend/docs/api.md
++++ 716/backend/docs/api.md
+@@ -844,6 +844,8 @@
+ 
+ **关闭 / 重新打开问题**（规则第 15 条第 8 款）：同一个 `PATCH /questions/:id`，请求 `{ "status": "closed" }` 关闭，`{ "status": "open" }` 重新打开，**作者或本课程老师**都可以操作（只改 `status` 时老师不受「老师不能改写学生正文」限制，也不写 `editedAt`）。重新打开时服务端按实际情况落状态：**有被采纳回答的落为 `answered`，没有的落为 `open`**，响应返回问题详情。已关闭的问题不能再回答、追问（`409 INVALID_STATE`，第 7、8 节），但仍可采纳 / 取消采纳（第 10 节）。**问题隐藏期间不允许 PATCH `status` 关闭或重开**（规则第 15 条第 9 款）：作者及本课老师返回 `409 INVALID_STATE`，其他已登录用户仍 `404`，未登录 `401`；须先 `unhide`，再按正常权限操作。该限制也适用于混入正文等字段的请求，整单不写入；只针对 `status`，不取消规则第 9 条第 5 款中明确允许的回答、追问、点赞、采纳，作者仅修改正文仍沿用原权限。**非隐藏问题**同一请求里既改正文又改 `status` 时，仍只有作者能提交（含正文即按作者专属处理，老师 `403`）。隐藏/软删/恢复见 6.4。
+ 
++**规则第 15 条第 10 款（15.10）**：仅提交 `status` 不更新 `editedAt`，已有非空时间也保持原值；仅当标题或正文实际改变才更新（标题先去首尾空白再比较，正文按原字符串比较）。非隐藏问题的非作者本课老师混提交 `status` 与 `title` / `body` 返回 `403 FORBIDDEN`、整单拒绝且无业务写入副作用，**即使标题或正文与当前值相同也一样**；不扩展其他字段权限。合法请求的业务判定中，不可见/软删优先 `404`，可见且隐藏的含 `status` 请求先按规则第 15 条第 9 款返回 `409 INVALID_STATE`，再判断内容权限。该优先级不改变既有请求校验：非法 DTO 仍先 `400 VALIDATION_ERROR`，空修改请求也仍为 `400`。
++
+ `DELETE /questions/:id`　权限：作者（无已采纳答案时软删）或本课程老师软删。已采纳则提问者删除被拒绝（`403 QUESTION_LOCKED`）。响应 `204`。
+ 
+ ### 6.4 置顶 / 隐藏 / 恢复
+--- 711/backend/test/qa-questions-core.e2e-spec.ts
++++ 716/backend/test/qa-questions-core.e2e-spec.ts
+@@ -260,6 +260,42 @@
+       await api.del(`/questions/${q.id}/accepted-answer`, qa.tok.stu);
+       await api.patch(`/questions/${q.id}`, qa.tok.stu, { status: 'closed' });
+       expect((await api.patch(`/questions/${q.id}`, qa.tok.stu, { status: 'open' })).body.data.status).toBe('open');
++    });
++
++    it.each([
++      ['title', false], ['body', false], ['title', true], ['body', true],
++    ] as const)('规则15.10：非作者本课老师混status与%s（同值=%s）403且整单无业务写入', async (field, same) => {
++      const q = await qa.ask(qa.tok.stu);
++      const snapshot = async () => ({
++        question: await qa.question(q.id),
++        course: await ctx.prisma.course.findUniqueOrThrow({ where: { id: qa.cid } }),
++        tags: await ctx.prisma.questionTag.findMany({ where: { questionId: q.id }, orderBy: { tagId: 'asc' } }),
++        notifications: await ctx.prisma.notification.findMany({ orderBy: { id: 'asc' } }),
++      });
++      const before = await snapshot();
++      const r = await api.patch(`/questions/${q.id}`, qa.tok.co, {
++        status: 'closed', [field]: same ? q[field] : (field === 'title' ? '老师不应改写标题' : '老师不应改写正文'),
++      });
++      expect(codeOf(r)).toEqual([403, 'FORBIDDEN']);
++      expect(await snapshot()).toEqual(before);
++    });
++
++    it('规则15.10：已有非空editedAt后仅改status保持原时间', async () => {
++      const q = await qa.ask(qa.tok.stu);
++      ctx.clock.freeze();
++      const edited = await api.patch(`/questions/${q.id}`, qa.tok.stu, { body: '先由作者实际编辑正文' });
++      expect(edited.status).toBe(200);
++      expect(edited.body.data.editedAt).toEqual(expect.any(String));
++      const original = edited.body.data.editedAt;
++      ctx.clock.advance(60_000);
++      const closed = await api.patch(`/questions/${q.id}`, qa.tok.co, { status: 'closed' });
++      expect(closed.status).toBe(200);
++      expect(closed.body.data).toMatchObject({ status: 'closed', editedAt: original });
++      ctx.clock.advance(60_000);
++      const opened = await api.patch(`/questions/${q.id}`, qa.tok.stu, { status: 'open' });
++      expect(opened.status).toBe(200);
++      expect(opened.body.data).toMatchObject({ status: 'open', editedAt: original });
++      expect((await qa.question(q.id)).editedAt?.toISOString()).toBe(original);
+     });
+ 
+     it('校验：空请求体 / 非法 status / 标题或正文不合法 / 外链图片 → 400；404 先于 400 的 DTO 之外的业务判定', async () => {

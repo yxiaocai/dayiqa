@@ -1,0 +1,15 @@
+{
+  "archive_sha256": "1f84217cda6fd04a9468389b12c3233a5d2f407121e7ebf603b6fbe709746637",
+  "business_functional_changes": 0,
+  "changed_test_docs_files": 5,
+  "credential_signature_tar_paths": "PASS",
+  "deterministic_double_generation_equal": true,
+  "fixture_prd_snapshot_hash_equal": true,
+  "frozen711_hashes_modes_unchanged": true,
+  "input_hashes_identical": true,
+  "regular_archive_files": 130,
+  "source_files": 114,
+  "status": "PASS",
+  "symlinks": 0,
+  "unchanged_src_files": 70
+}

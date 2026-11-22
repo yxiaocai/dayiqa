@@ -1,0 +1,114 @@
+
+> dayi-qa-backend@1.0.0 test
+> jest --runInBand --runTestsByPath test/qa-questions-core.e2e-spec.ts
+
+warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+For more information, see: https://pris.ly/prisma-config
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "qa_site_test_run_232465_2ba9b103", schema "public" at "127.0.0.1:5432"
+
+2 migrations found in prisma/migrations
+
+Applying migration `20261110000000_init`
+Applying migration `20261111000000_questions_hidden_at`
+
+┌─────────────────────────────────────────────────────────┐
+│  Update available 6.19.3 -> 8.0.0-rc.34                 │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261110000000_init/
+    └─ migration.sql
+  └─ 20261111000000_questions_hidden_at/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+PASS test/qa-questions-core.e2e-spec.ts (20.828 s)
+  问答：问题的创建、详情、编辑、删除与列表
+    POST /courses/:courseId/questions
+      ✓ 学生提问 201：返回详情（状态 open、计数为 0、editedAt 为 null、带正文），默认班级取成员记录上的班级 (360 ms)
+      ✓ 老师（负责人 / 共同授课）也能提问；显式 classId: null 表示不分班；tagIds 属于本课 (278 ms)
+      ✓ 权限矩阵：未登录 → NaN 401 (241 ms)
+      ✓ 权限矩阵：非本课成员（别的课的学生） → NaN 404 (236 ms)
+      ✓ 权限矩阵：别班老师（未任教） → NaN 404 (217 ms)
+      ✓ 权限矩阵：管理员（前台永远不是成员） → NaN 404 (220 ms)
+      ✓ 课程不存在 / id 不是 uuid → 404 (229 ms)
+      ✓ 匿名：学生可匿名（anonymous 与 isAnonymous 同义）；老师提交 true → 403 ANONYMOUS_NOT_ALLOWED；总开关关闭 → 400 (251 ms)
+      ✓ 匿名提问对其他学生打码、对提问者本人与本课老师显示真名，不在任何响应里泄露作者 id / 昵称 (325 ms)
+      ✓ 校验：标题 5–80 字（按码点）、正文 ≤ 10000、正文不能为空、空白标题、字段类型 (348 ms)
+      ✓ 班级 / 标签必须属于本课：别的课的班级、不存在的标签 → 400 VALIDATION_ERROR (278 ms)
+      ✓ Markdown：外链 / data: / 引用式 / 被禁标签整单拒绝 400 EXTERNAL_IMAGE_NOT_ALLOWED，并带 details[0].reason（规则第 14 条） (278 ms)
+      ✓ 代码里的外链图片 / 裸 <img> 豁免（只有代码豁免），代码外合法的 attachment:// 照常；公式里的外链不豁免 (296 ms)
+      ✓ 归档 409、草稿 409（规则第 15 条第 3 款）；404 / 403 先于 409，409 先于 400 校验 (302 ms)
+      ✓ 写操作限流：每用户每分钟 qaWriteMaxPerMinute 次，超出 429 RATE_LIMITED；别的用户不受影响 (272 ms)
+    GET /questions/:id
+      ✓ 权限矩阵：未登录 → NaN (226 ms)
+      ✓ 权限矩阵：非本课成员 → NaN (238 ms)
+      ✓ 权限矩阵：管理员（前台） → NaN (258 ms)
+      ✓ 权限矩阵：别班老师 → NaN (265 ms)
+      ✓ 权限矩阵：学生（非作者） → NaN (252 ms)
+      ✓ 权限矩阵：作者 → NaN (244 ms)
+      ✓ 权限矩阵：共同授课老师 → NaN (242 ms)
+      ✓ 权限矩阵：负责人 → NaN (240 ms)
+      ✓ id 不是 uuid / 不存在 → 404；浏览次数同一用户 30 分钟内只记一次，换人再记 (261 ms)
+      ✓ 隐藏：其他学生 404，作者与本课老师可见；软删：作者 404，本课老师可见（带 deletedAt），管理员前台 404 (285 ms)
+      ✓ voted 反映当前用户的点赞；被采纳的回答 id 出现在 acceptedAnswerId (267 ms)
+    PATCH /questions/:id
+      ✓ 作者改标题 / 正文：200，写 editedAt；内容没变不写 editedAt；已有回答、已采纳后仍可改 (299 ms)
+      ✓ 改班级 / 标签；isAnonymous 不可改（被忽略或拒绝，值不变） (250 ms)
+      ✓ 权限矩阵（改内容）：老师（负责人）改学生正文 → NaN (215 ms)
+      ✓ 权限矩阵（改内容）：老师（共同授课） → NaN (231 ms)
+      ✓ 权限矩阵（改内容）：其他学生 → NaN (225 ms)
+      ✓ 权限矩阵（改内容）：非成员 → NaN (234 ms)
+      ✓ 权限矩阵（改内容）：管理员 → NaN (232 ms)
+      ✓ 权限矩阵（改内容）：别班老师 → NaN (210 ms)
+      ✓ 权限矩阵（改内容）：未登录 → NaN (231 ms)
+      ✓ 关闭 / 重新打开（规则第 15 条第 8 款）：作者或本课老师可操作，其他学生 403；重开时有采纳落 answered，没有落 open (352 ms)
+      ✓ 规则15.10：非作者本课老师混status与title（同值=false）403且整单无业务写入 (233 ms)
+      ✓ 规则15.10：非作者本课老师混status与body（同值=false）403且整单无业务写入 (225 ms)
+      ✓ 规则15.10：非作者本课老师混status与title（同值=true）403且整单无业务写入 (230 ms)
+      ✓ 规则15.10：非作者本课老师混status与body（同值=true）403且整单无业务写入 (226 ms)
+      ✓ 规则15.10：已有非空editedAt后仅改status保持原时间 (238 ms)
+      ✓ 校验：空请求体 / 非法 status / 标题或正文不合法 / 外链图片 → 400；404 先于 400 的 DTO 之外的业务判定 (248 ms)
+      ✓ 归档 409；已软删 404；id 非法 404 (254 ms)
+    DELETE /questions/:id
+      ✓ 作者软删 204：作者 404、老师仍可见（带 deletedAt）；列表里不再出现；置顶名额释放 (268 ms)
+      ✓ 老师软删别人的问题 204；其他学生 403；已软删再删 404；重复由老师恢复后可再删 (267 ms)
+      ✓ 已有被采纳回答：提问者删除 403 QUESTION_LOCKED，老师仍可软删；取消采纳后提问者可删 (313 ms)
+      ✓ 权限矩阵：未登录 → NaN (239 ms)
+      ✓ 权限矩阵：非成员 → NaN (241 ms)
+      ✓ 权限矩阵：管理员 → NaN (241 ms)
+      ✓ 权限矩阵：别班老师 → NaN (279 ms)
+      ✓ 归档课程 409，数据不变 (238 ms)
+    GET /courses/:courseId/questions
+      ✓ 权限矩阵：未登录 → NaN (211 ms)
+      ✓ 权限矩阵：非成员 → NaN (221 ms)
+      ✓ 权限矩阵：管理员（前台） → NaN (255 ms)
+      ✓ 权限矩阵：别班老师 → NaN (229 ms)
+      ✓ 权限矩阵：学生 → NaN (215 ms)
+      ✓ 权限矩阵：老师 → NaN (229 ms)
+      ✓ 分页 meta、列表项字段（不含 body）；pageSize 上限 50、非法参数 400 (276 ms)
+      ✓ 排序：置顶在前（pinnedAt 倒序），其余按 lastActivityAt 倒序（有回答的问题会浮上来） (329 ms)
+      ✓ 学生看不到别人隐藏的问题（看得到自己的）；老师都看得到；软删对所有人不出现 (287 ms)
+      ✓ includeDeleted=true（规则第 10 条）：老师额外看到软删项（带 deletedAt 与正文），学生 403，非成员 / 管理员 404，未登录 401；不影响计数 (329 ms)
+      ✓ 筛选：status、mine、authorId（不暴露他人匿名提问）、classId（all / none / unassigned / 具体班）、tag (389 ms)
+    GET /questions（跨课程问题流）
+      ✓ 只含我加入 / 任教的课程；courseId 无权限 404；管理员前台为空（有 courseId 则 404）；未登录 401 (293 ms)
+      ✓ 置顶只在课程内生效：跨课程流按 createdAt 倒序，不把置顶提到顶部；软删 / 他人隐藏不进流，老师看得到隐藏 (294 ms)
+      ✓ sort=hot 按公式 (vote*3+answer*2+comment+view*0.05)/(age_hours+2)^1.5 降序，同分按 createdAt 倒序 (254 ms)
+      ✓ sort=unsolved：只含 open 且无采纳、未隐藏的问题，按 createdAt 倒序 (321 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       66 passed, 66 total
+Snapshots:   0 total
+Time:        20.862 s
+Ran all test suites within paths "test/qa-questions-core.e2e-spec.ts".

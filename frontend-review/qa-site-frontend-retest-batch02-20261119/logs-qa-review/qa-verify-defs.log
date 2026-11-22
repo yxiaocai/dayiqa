@@ -1,0 +1,35 @@
+===== START qa-verify-defs 2026-11-19 03:58:34 PT cmd: node --import ./scripts/markdown-check-register.mjs ../qa-scripts/verify-batch02-defs.ts =====
+
+— DEF-006 new_comment —
+PASS  写入 new_comment 且通知提问者与回答作者
+PASS  不通知操作者自己
+
+— DEF-008 DELETE 已采纳回答自动取消采纳 —
+PASS  作者删除已采纳 → 403 ANSWER_LOCKED
+PASS  老师软删已采纳：取消采纳
+PASS  原作者收到 acceptance_revoked 且 entityId 为该回答
+PASS  回答带 deletedAt
+
+— DEF-009 匿名作者作为采纳操作者，学生 list/markRead 不泄露 —
+PASS  写入后问题标记匿名
+PASS  list 存在 answer_accepted 且可点击
+PASS  list actor 打码为匿名同学字段
+PASS  list JSON 不含匿名作者 id/姓名/邮箱
+PASS  markRead actor 同样打码
+PASS  markRead JSON 不含匿名作者 id/姓名/邮箱
+
+— 15.9 / api.md §6.3：隐藏问题含 status 的请求，作者/老师 409 —
+PASS  隐藏期间作者混 body+status → 409 INVALID_STATE
+FAIL  隐藏期间老师混 body+status → 409 INVALID_STATE（不得先 403） 实际 403 FORBIDDEN
+FAIL  隐藏期间老师混 title+status → 409 INVALID_STATE（不得先 403） 实际 403 FORBIDDEN
+PASS  混提交后问题仍 hidden，正文/标题/editedAt 不变
+PASS  隐藏期间其他学生混提交 → 404
+
+— DEF-007 member_removed —
+PASS  主动退出不写 member_removed
+PASS  老师移除学生写入 1 条 member_removed
+PASS  member_removed list 通用文案不可点击无标题
+
+18/20 通过
+2 项失败
+===== END qa-verify-defs exit=1 elapsed=0.662s 2026-11-19 03:58:34 PT =====

@@ -1,0 +1,53 @@
+
+> dayi-qa-backend@1.0.0 test
+> jest --runInBand
+
+warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+For more information, see: https://pris.ly/prisma-config
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "qa_site_test_run_210318_5e5cd1c8", schema "public" at "127.0.0.1:5432"
+
+2 migrations found in prisma/migrations
+
+Applying migration `20261110000000_init`
+Applying migration `20261111000000_questions_hidden_at`
+
+┌─────────────────────────────────────────────────────────┐
+│  Update available 6.19.3 -> 8.0.0-rc.34                 │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261110000000_init/
+    └─ migration.sql
+  └─ 20261111000000_questions_hidden_at/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+PASS test/courses.e2e-spec.ts (19.207 s)
+PASS test/auth.e2e-spec.ts
+PASS test/members.e2e-spec.ts (11.293 s)
+PASS test/qa-questions-core.e2e-spec.ts (15.006 s)
+PASS test/v106.e2e-spec.ts (6.123 s)
+PASS test/markdown-images.e2e-spec.ts
+PASS test/infra.e2e-spec.ts
+PASS test/admin.e2e-spec.ts
+PASS test/course-access.e2e-spec.ts
+PASS test/qa-content.e2e-spec.ts (14.122 s)
+PASS test/qa-state.e2e-spec.ts (11.231 s)
+PASS test/qa-notifications-search.e2e-spec.ts
+
+Test Suites: 1 skipped, 12 passed, 12 of 13 total
+Tests:       2 skipped, 566 passed, 568 total
+Snapshots:   0 total
+Time:        93.364 s
+Ran all test suites.

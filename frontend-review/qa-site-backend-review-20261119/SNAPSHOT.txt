@@ -1,0 +1,161 @@
+QA independent backend review snapshot
+Created at: 2026-11-19 03:37:31 PST (America/Los_Angeles)
+Source: /workspace/dayi-qa/backend
+Copy: /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119
+Excludes: node_modules, .pgdata, dist, logs, coverage
+node_modules: symlink to /workspace/dayi-qa/backend/node_modules (runtime only, not a source snapshot)
+
+=== Source tree SHA256 (files under /workspace/dayi-qa/backend excluding node_modules/.pgdata/dist/logs/coverage) at copy time ===
+e63722f3e44c8e167aefbf06852018d3bae66d7908e7568b20245c9fbd2c1d39  -
+
+=== Copy tree SHA256 (same excludes, SNAPSHOT.txt not included) ===
+483ada708711f911d252db5d08bfdad2959a97ca708aa6282a54238fba4ca1b8  -
+
+=== Key file mtimes (source, America/Los_Angeles box-local) and hashes ===
+2026-11-16 15:52:48.092122798 -0800  1893  /workspace/dayi-qa/backend/package.json
+c8fd9017777f3c1db8327dc9948e4b1505afa56545d0615deddec2f9612422f5  /workspace/dayi-qa/backend/package.json
+2026-11-16 15:52:43.372437227 -0800  376829  /workspace/dayi-qa/backend/package-lock.json
+9efeae5f059eb199c3135e9722ee7e7a7151c009577719b1ace99525a80fac23  /workspace/dayi-qa/backend/package-lock.json
+2026-11-16 15:52:40.820646369 -0800  683  /workspace/dayi-qa/backend/tsconfig.json
+3806d516cb66ec37c0a1416c1ecc7901fbcc73170e65344fd2749cf46ae3cd1b  /workspace/dayi-qa/backend/tsconfig.json
+2026-11-16 15:52:48.432102953 -0800  1749  /workspace/dayi-qa/backend/jest.config.js
+d337d91a46cfe849453212b1ad14c78cf289b289daca436e2aa9324067861bed  /workspace/dayi-qa/backend/jest.config.js
+2026-11-19 03:21:21.980633226 -0800  9595  /workspace/dayi-qa/backend/test/qa-content.e2e-spec.ts
+59c2f5c734e51fb1f855cdb68e4ec44bd31524739dd7650f6481310aeb61dbed  /workspace/dayi-qa/backend/test/qa-content.e2e-spec.ts
+2026-11-19 03:32:53.888397421 -0800  15921  /workspace/dayi-qa/backend/test/qa-state.e2e-spec.ts
+e2e0f2a3f53a7250e4893a7c43997b2629e7ee99612b92a665b1350110a2636c  /workspace/dayi-qa/backend/test/qa-state.e2e-spec.ts
+2026-11-19 03:24:03.709604151 -0800  8767  /workspace/dayi-qa/backend/test/qa-notifications-search.e2e-spec.ts
+eca18e95d55b963722782082508c4cbf50bcfd62e11876e4ac87a224aba61557  /workspace/dayi-qa/backend/test/qa-notifications-search.e2e-spec.ts
+2026-11-16 15:52:36.569098136 -0800  1887  /workspace/dayi-qa/backend/test/db-isolation.ts
+0a861dbde6737e705353f0af0f37ce149a65fb19be00437cbf042edc4bbbfab2  /workspace/dayi-qa/backend/test/db-isolation.ts
+2026-11-16 15:52:40.076714406 -0800  2723  /workspace/dayi-qa/backend/test/global-setup.ts
+2f0a001b74b7034cc434d15263142b53d0be412f41ae3ed7b8cf69b4f3cca4cb  /workspace/dayi-qa/backend/test/global-setup.ts
+2026-11-16 15:52:36.069161675 -0800  459  /workspace/dayi-qa/backend/test/global-teardown.ts
+00ce762f93e56a812e124b6bd49d7facfeda9dde739fcb1b78edb962142ea83b  /workspace/dayi-qa/backend/test/global-teardown.ts
+2026-11-16 15:52:40.528673078 -0800  1750  /workspace/dayi-qa/backend/test/env.ts
+35743c36cfcd36fd27ff4c31f920a25eadaddad36cc41dd105382c3b5d99f92b  /workspace/dayi-qa/backend/test/env.ts
+2026-11-19 03:33:19.023774882 -0800  128899  /workspace/dayi-qa/backend/docs/api.md
+8e0b8c7f74f7da29457b0b3237975e78fc44ce3538c60ca985a0d439e491f302  /workspace/dayi-qa/backend/docs/api.md
+2026-11-19 03:33:19.027774780 -0800  8902  /workspace/dayi-qa/backend/docs/STATUS-api-v1.0.7-sync.md
+f03002b50227bc48594bf45e64ba7555456feb1b65138a4be82c86194578a9da  /workspace/dayi-qa/backend/docs/STATUS-api-v1.0.7-sync.md
+2026-11-19 03:25:28.014051090 -0800  15855  /workspace/dayi-qa/backend/docs/prd-rules-v1.0-alignment.md
+276945741bc9bc3a887276d243843bfa0228c33525e37a999b6f6ebaa63ffc5f  /workspace/dayi-qa/backend/docs/prd-rules-v1.0-alignment.md
+2026-11-19 03:24:31.590347223 -0800  1991  /workspace/dayi-qa/backend/scripts/local-pg.sh
+212033ab09ad559e4c9808a54054dc33a28d08f849df8ab5c727ff87dd78b775  /workspace/dayi-qa/backend/scripts/local-pg.sh
+
+=== All copied file hashes ===
+b26407aab034f2bdb7ef9578d4d87db6934e8b3e31f9f456c5e99d019b977f20  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/.env
+c677272142cff300f7d66dff4e0a8cb145f945ac99ef29671d6e22495756f8d4  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/.env.example
+8803d2f63badc12ff16fd1231005745e68e3b6cc5e10935af0c8d43e3e5e45fc  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/.gitignore
+06a4763cb3f208b86871f338af86f5860b45f16d2c208ea62db1390ba5f44779  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/README.md
+ac5b1021a5dd5e596dedb2f446db9d5d4c063c65eacade4ccf8d56ae6881abc1  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/docs/PROGRESS-2026-11-11.md
+f03002b50227bc48594bf45e64ba7555456feb1b65138a4be82c86194578a9da  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/docs/STATUS-api-v1.0.7-sync.md
+8e0b8c7f74f7da29457b0b3237975e78fc44ce3538c60ca985a0d439e491f302  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/docs/api.md
+955bf6fdc94567c0afb590b30d7e3743988b418be7b023fc146db9d3e117d684  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/docs/auth-and-permissions.md
+e5c14d375f11e7d3f48262e179460ce57bcba5ef35963886d7b7c9acff293638  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/docs/database.md
+71d188e42d90877c0450dba135e78fcba790e806e3de9e085aeec1b8aa8b27c8  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/docs/prd-rules-v0.3.3-alignment.md
+276945741bc9bc3a887276d243843bfa0228c33525e37a999b6f6ebaa63ffc5f  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/docs/prd-rules-v1.0-alignment.md
+b59e40e14a07a5a502ed6e998c2aa75287800e97b19c5c8c08d67c0ffde335ed  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/docs/review-response-v1.md
+1235da3d6a5359f84770468c37d5adc085e83773e842f8ac632aa8437c0b87a5  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/docs/tech-stack.md
+d337d91a46cfe849453212b1ad14c78cf289b289daca436e2aa9324067861bed  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/jest.config.js
+bb4836f0f03d8009be4a7c39270fbd228c331c723b9d9bd1bf6727783481ed05  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/nest-cli.json
+9efeae5f059eb199c3135e9722ee7e7a7151c009577719b1ace99525a80fac23  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/package-lock.json
+c8fd9017777f3c1db8327dc9948e4b1505afa56545d0615deddec2f9612422f5  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/package.json
+7a583e85c08ce37afeb0620388564f2a3c82fe3eab6040c9f634e2f0c384278f  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/prisma/migrations/20261110000000_init/migration.sql
+6ed661c1fe2fc3be38dc3687a3760275f2af52483f19abb8956d9674aef6ad99  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/prisma/migrations/20261111000000_questions_hidden_at/migration.sql
+1db17a8d051aa136110736752c5e1f8b7ed92b6ea8e803112fbbe2497047c210  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/prisma/migrations/migration_lock.toml
+2282323dc983c19bc2411030578cacaae49d4e4d193177fc6878d53212f0576b  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/prisma/schema.prisma
+794327afd4dcbb3dfbb10030db83247e587eeadb364f8332f749310863dfec9e  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/prisma/seed.ts
+212033ab09ad559e4c9808a54054dc33a28d08f849df8ab5c727ff87dd78b775  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/scripts/local-pg.sh
+fb31667643729eb77900d83459f3932a0f3b82792c2a6f767fab221b6c286341  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/admin/admin.controller.ts
+9fea47909fa07565598ada6852c5a3b120bf65ef89c72a5ebabfee3e37a8124b  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/admin/admin.module.ts
+1a4327fa33c770aaa41f727c16278e80c6267f1250e4a80a35c738dc321808bd  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/admin/admin.service.ts
+a08d0e333b8fda4bb46275ad8d4d78088cfb5b020dfeda210f31193870034e35  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/admin/dto/admin.dto.ts
+af05e88e347956f7cd5f6056a17de3d731a1eff3ea12cf8d3853a2270667a719  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/app.module.ts
+f8770b801a6dbfe25dbac2975297a452e2d18a233657bdef305e5fb75102f405  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/app.setup.ts
+7b0ebe26a3c941a9b3354edd3460f102e0aa1c33b0b382f98f67b054637f45fb  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/auth/auth.controller.ts
+4ee46561bf582f9a09d9c47fd519590103a102ed7c0b87733bf9e2e11735d154  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/auth/auth.module.ts
+aa3da7edd0f091ee1b685d4f84628607c1eab01b763141519b272e4c452e5da0  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/auth/auth.service.ts
+3212878d294b186712ad037d36ba4242eafd052ed5ea4b64b9fbe8acdf119b0b  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/auth/client-context.ts
+195d2ffbcf6c5b8ab37ae41d6e28bd7ef481978dffecaeff036db424e80d57b5  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/auth/decorators/auth.decorators.ts
+cfe2600f8beba36cf9d967725e9120102ef379d31cb755142262c435c74b981b  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/auth/dto/auth.dto.ts
+9912e9fc054180f528bc38e0a1928d03dc18ca9d357d20d50d5578912c6579e4  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/auth/guards/jwt-auth.guard.ts
+a8a0c25533d2cc54797e4db9317c7c5181305c00e75dea376307f0c734592dd2  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/auth/guards/roles.guard.ts
+1aaebc074632354111676fb2628aa6ea6c2c1ff6961c47636e56d735ebf9cfd4  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/auth/register-throttle.ts
+dd21888e184934d5cd9e3c1809c466ad823c7e1cc1009ff487e3a5b6b9294f7e  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/auth/token.service.ts
+42294bbd26c8ab7aaffe2e9b9f7a9f160c7f3262af35d9adca5a404fbf91f5ec  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/auth/user-view.ts
+bd86e9f5ffdd85cf888fe85ef876efaf32787965fd82047392ad3ff6b49e2c6b  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/common/clock/clock.ts
+c532b671ae9cd9279872a2be1d59875f70ccbdbb7c98c06e66bb1917a7faf836  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/common/errors/app-exception.ts
+c765bea3a5bb4638c51f8e1df6b504f390cb8b7163a96a97803b13f4272114d6  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/common/filters/all-exceptions.filter.ts
+afb16268d793b5965fdba7fbf719b09548c4f0581a2c3049d3a07efc628bdebd  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/common/interceptors/response.interceptor.ts
+d5e8d0c968c80b52aa0888e1b8f862a90d367bbfb1076deab1dcdc345787f0ba  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/common/logging/redact.ts
+031c4c80ac13b7ed7876cb1a446ee534c2dbd0fc156f79319d9cfa5911c5cd09  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/common/logging/request-logger.middleware.ts
+f61ba2710978cfc8d40fef3cd7d71f46d1f95c04a5d7ae0279b56fef702fe258  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/common/logging/safe-logger.ts
+92d444c189fb7a6afb8f0960104a9be472c779c4dd6597557ddc8ab29e1da055  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/common/utils/markdown-images.ts
+0457ac919dec69b084345caefb72f56931985b3016a4144adac413368e44902e  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/common/utils/misc.ts
+2a9edf6765576e6a7ffe70dd26c4768277b17b24a6bee35e4ae93695f5b6983e  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/common/utils/password.ts
+5c2658b42b1a82773d1c046e21b6be4069c34b50d9ebf8ab4d1b6479d64cfcf4  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/common/utils/validation.ts
+56c4f767822ff2439799d4f60d85a11111c753385c72ddf295f853b2a3309353  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/config/app-config.ts
+7cf411bb2b2cf95982d2b41271f4c4ab611dba0d779273f8cf30a606f8ff3ff3  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/config/config.module.ts
+3db6fe611cc174a1b7dbbcbf12c0d2a309f1c52563a111b0a550862e80bdf817  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/course-access/course-access.module.ts
+c72a55481baa2639b2427b0072155a5f5dd8865777a5a7247cc54e4a21ec7346  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/course-access/course-access.service.ts
+9582bc4b346f1496afa4dbe704df6177ac49b2bf1a5e3dae3d49305ce70e556c  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/course-access/course-roles.guard.ts
+812fb73e4ffff2701e7e0114e0b8f765d9409ab5bd13b9afad1a78de025015a8  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/courses/admin-courses.controller.ts
+93a622544518ae8d93772006f2406f3ee63c81e096ed06eccd07f9ac8f111434  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/courses/course-owner.guard.ts
+5ba30ae6e53e8cfb0af0fbf220c24ed03bbddc130251a10ad8802b7cce86734a  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/courses/course-view.ts
+e269df7897b606547298a36b3ac43e7aa17014ee0cd2c185aff6750e372fc042  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/courses/courses.controller.ts
+ec607252a4d49673e542cce69e8129d04bae3fa4a9fa8ab415dca4239c433a2c  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/courses/courses.module.ts
+7b51bceae2b8e9c0484b2ff2b62a494faf29212f55e1a7c31e0cb977b13b10d3  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/courses/courses.service.ts
+036c706314c1e4bc5e6c183f688a45b5b2c039fb8e965204ce1526ffab413310  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/courses/dto/course.dto.ts
+66be02cd1dad9a25eb989e6e15a4c14d42f22248cedb6ef676b796c49f42b45d  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/courses/invite-code.ts
+c13a60c1c3eaa0971b4b173ebf6c6e9549fa7b3caeaa0c37aab11807b42644b9  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/courses/members.service.ts
+d6790863e35602f614929c420f06f556f5100287b1fc8a4319f81c3c4d755d50  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/main.ts
+1f440678bb27cb565f9b9fd78844ef6ecf01d8b635c1ad44feea0861e0f1b8d8  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/notifications/notifications.controller.ts
+c02701ed5dc4df1331271b9df73a6e7a2da8d2558640e76b1d71418adb0eea3b  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/notifications/notifications.module.ts
+e565c0bfdb54c9844411d8e8fca360f300ec62b8194b1c78c117915f6454119f  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/notifications/notifications.service.ts
+0cded004a66f8e902920bc1762ed229b6514e581d5c6ab601f42691a223eb167  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/prisma/prisma.module.ts
+481138fd111d1e101e067ed7fc1f18921de9b52feba17fb7069656cbf9967c39  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/prisma/prisma.service.ts
+1561646e1a26c5c4bd1ddb718126c4858f4ea30957809ed2c6474858064d8a7a  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/qa/admin-qa.controller.ts
+0b3409e0a16a26519d56aaad97f851ef72a53ce4fc9613d4c5fa81cd2572d64f  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/qa/answers.controller.ts
+a6d590a2b84e1d5106c89ca92e345d5765dfb25dbe7fec94ea085a0f682bd735  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/qa/answers.service.ts
+8740ff015b40ae3b629a3723bf3abf57e03cf3e6c7253182144387359e769921  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/qa/comments.controller.ts
+21cfbf45797750a1b049ff73b8192b8b3177fafebd2185784ecb54b719d1dd2d  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/qa/comments.service.ts
+73e6cd23c097512f77e4d8ebe282fee3e1f5ca234830580521bd2eda191feb7e  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/qa/dto/qa.dto.ts
+1d6c98d4d75a0e39cb723d0ac974187ba30236f5ea9eff7b20659a37e96a69ab  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/qa/qa-choices.ts
+769c51044b9ffda49752f46ac6647aa31b26ba52f41494198207b0a58b29b4f7  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/qa/qa-core.ts
+1d19815d89549913e034a437a8d163f5bb1afd7519d198df8e6c7cc8865fe910  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/qa/qa-counters.ts
+9d502b796d5a044e64eea6ca97abf5b65fdc3c0ab4d84605e7d8d5c4e1201c11  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/qa/qa-notifier.ts
+a1aadae574d6fa69eea16d48220a03ff46954b9ac0937a8e508dd97ee44ba6ea  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/qa/qa-query.ts
+da4d83b4a60645f6a83949c12f0dcca3bdc8a6d69f301978a4e43828ca3cbe91  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/qa/qa-view.ts
+63b44030c23527fd3bcfe2f9b440868670e3320600d590ef762b97ebc83a189c  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/qa/qa-views.service.ts
+a15a93e7104e137fe6cc2e248e6c17ddb27da9ef63bcf1d444efacda3c5f02c1  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/qa/qa.module.ts
+dfda191df1fab9f12d5ab2b68a72fef60bfdc90c268a3839f9ef2cc91748707d  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/qa/questions.controller.ts
+33ead0f8eca7000eb37adb31e129566490c4490f7ddf9b7bc72a9540d4019645  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/qa/questions.service.ts
+b88f364c103a7b4846dcd67fb52af57bcfeb653acf2b6609f9d96d4cd8e25ce8  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/rate-limit/in-memory.store.ts
+76e98a2af1065acb169afb7f1a830facf2affb11c7e62d45d00d40b23fc9599d  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/rate-limit/rate-limit.module.ts
+f38b0473560a3e9889da431b67af87d7c01e2264d5e9a3efc44427d9090ff9d0  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/rate-limit/rate-limit.service.ts
+356723e9e94db7eea32c4df9feb93099bb84cb98d58d51360e2852ffd6d58cc6  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/rate-limit/rate-limit.store.ts
+605ec57e5c0c8d1bd95f6eb89f512879f624a80c73649fee250a52fac0d6e4f2  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/users/users.controller.ts
+bb45873de5ee5b9a29f89841a86c451129d621c14a2c76e69fe37d77ed439343  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/src/users/users.module.ts
+7550f286c41bb51b0ff5afe36d8116ed0a5560905f236b3fc96115991420ebb7  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/test/admin.e2e-spec.ts
+3fef45ac28a6e445977105aca2fc664d3f777b09b33b2d00a746700af1d8a66b  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/test/auth.e2e-spec.ts
+e0d4d7f881a6428c81102634a539a5e2d2e740b3f1d2322da37903875d5f4483  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/test/course-access.e2e-spec.ts
+802acb03e7219564885f807de3121a77dbb1e93ff48b11119f0b38968309c87c  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/test/course-helpers.ts
+656687a5f1f1d19686ec6d36da95dddbbc2c60e87d984c95183308d39fc721eb  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/test/courses.e2e-spec.ts
+0a861dbde6737e705353f0af0f37ce149a65fb19be00437cbf042edc4bbbfab2  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/test/db-isolation.ts
+35743c36cfcd36fd27ff4c31f920a25eadaddad36cc41dd105382c3b5d99f92b  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/test/env.ts
+2f0a001b74b7034cc434d15263142b53d0be412f41ae3ed7b8cf69b4f3cca4cb  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/test/global-setup.ts
+00ce762f93e56a812e124b6bd49d7facfeda9dde739fcb1b78edb962142ea83b  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/test/global-teardown.ts
+7d4b026fc676acb71da14d9ee0d7bfab20f98014aaebf857d292ee76f5c125a3  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/test/helpers.ts
+6427090d4952c9a4a1e136b69b1429acbc32dd5dec9ca3063aaed43d870cbb9c  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/test/infra.e2e-spec.ts
+71902cfb5089b327b64a95af9210016c0326de1830ac282503ccc6ebaa09ab80  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/test/markdown-images.e2e-spec.ts
+2991a662e57440457e011b1d1f8b2db327c0cfb57b478d00e3ac4c414c367be6  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/test/markdown-shared-cases.e2e-spec.ts
+e07c989d85e0bed30288bfdd91c13fd129f7054130c0a22e1284e2b5ef451a01  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/test/members.e2e-spec.ts
+59c2f5c734e51fb1f855cdb68e4ec44bd31524739dd7650f6481310aeb61dbed  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/test/qa-content.e2e-spec.ts
+719f07bbf0a88d6f27f8e37e2d3d64a983ee3e7be1a504b09b2bcf0572688b37  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/test/qa-helpers.ts
+eca18e95d55b963722782082508c4cbf50bcfd62e11876e4ac87a224aba61557  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/test/qa-notifications-search.e2e-spec.ts
+cc130ecf9a86601233110600e9c2ca3df1842376c827a80ecc44c2b0b42490f4  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/test/qa-questions-core.e2e-spec.ts
+e2e0f2a3f53a7250e4893a7c43997b2629e7ee99612b92a665b1350110a2636c  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/test/qa-state.e2e-spec.ts
+03ef12fd1b46734a02e2677b1686248c09090cbe2369a526dccaf60ee15592eb  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/test/v106.e2e-spec.ts
+c22ca286bf4fe65facc9636f2e09f2de81719533f7a7d946097f32987b3a4d09  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/tsconfig.build.json
+3806d516cb66ec37c0a1416c1ecc7901fbcc73170e65344fd2749cf46ae3cd1b  /workspace/dayi-qa/frontend-review/qa-site-backend-review-20261119/tsconfig.json

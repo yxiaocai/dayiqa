@@ -1,0 +1,403 @@
+// 师生答疑网站 · 数据模型 v1.0
+// 与 docs/database.md、docs/api.md 对齐；业务规则以 PRD v1.0（定稿，已确认）为准。
+//
+// 部分唯一索引（含 uq_questions_accepted_answer_id）、CHECK、pg_trgm GIN、
+// 教师队列部分索引需在迁移 SQL 中补充，见 docs/database.md 第 6、7 节。
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum GlobalRole {
+  student
+  teacher
+  admin
+
+  @@map("global_role")
+}
+
+enum CourseStatus {
+  draft
+  active
+  archived
+
+  @@map("course_status")
+}
+
+// 课内角色。课程负责人以 courses.owner_id 标识，负责人同时也是 role = teacher 的成员。
+enum CourseRole {
+  student
+  teacher
+
+  @@map("course_role")
+}
+
+enum QuestionStatus {
+  open
+  answered
+  closed
+  hidden
+
+  @@map("question_status")
+}
+
+enum VoteTargetType {
+  question
+  answer
+
+  @@map("vote_target_type")
+}
+
+enum NotificationType {
+  new_answer
+  new_comment
+  answer_accepted
+  acceptance_changed
+  acceptance_revoked
+  member_removed
+
+  @@map("notification_type")
+}
+
+enum AttachmentTargetType {
+  question
+  answer
+  comment
+
+  @@map("attachment_target_type")
+}
+
+enum AttachmentStatus {
+  pending
+  ready
+  attached
+  aborted
+
+  @@map("attachment_status")
+}
+
+enum ClientType {
+  web
+  miniprogram
+  app
+
+  @@map("client_type")
+}
+
+enum RemovalKind {
+  left
+  removed
+
+  @@map("removal_kind")
+}
+
+model User {
+  id                  String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email               String     @db.VarChar(255)
+  passwordHash        String     @map("password_hash") @db.VarChar(255)
+  displayName         String     @map("display_name") @db.VarChar(20)
+  avatarUrl           String?    @map("avatar_url") @db.VarChar(512)
+  role                GlobalRole @default(student)
+  bio                 String?    @db.VarChar(500)
+  mustChangePassword  Boolean    @default(false) @map("must_change_password") // 后台重置或老师首次登录；为 true 时仅允许改密/登出/me
+  passwordChangedAt   DateTime?  @map("password_changed_at") @db.Timestamptz(3)
+  emailVerifiedAt     DateTime?  @map("email_verified_at") @db.Timestamptz(3)
+  lastLoginAt         DateTime?  @map("last_login_at") @db.Timestamptz(3)
+  // 微信登录预留，MVP 不读写。迁移中改为部分唯一：WHERE deleted_at IS NULL AND col IS NOT NULL
+  wechatOpenid        String?    @map("wechat_openid") @db.VarChar(64)
+  wechatUnionid       String?    @map("wechat_unionid") @db.VarChar(64)
+  createdAt           DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt           DateTime?  @map("deleted_at") @db.Timestamptz(3)
+
+  createdCourses         Course[]       @relation("CourseCreator")
+  ownedCourses           Course[]       @relation("CourseOwner")
+  courseMemberships      CourseMember[]
+  questions              Question[]
+  answers                Answer[]
+  comments               Comment[]
+  votes                  Vote[]
+  notifications          Notification[] @relation("NotificationRecipient")
+  triggeredNotifications Notification[] @relation("NotificationActor")
+  attachments            Attachment[]
+  refreshTokens          RefreshToken[]
+
+  @@unique([email])
+  @@index([role], map: "idx_users_role")
+  @@index([deletedAt], map: "idx_users_deleted_at")
+  @@index([wechatOpenid], map: "idx_users_wechat_openid")
+  @@index([wechatUnionid], map: "idx_users_wechat_unionid")
+  @@map("users")
+}
+
+model RefreshToken {
+  id         String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String     @map("user_id") @db.Uuid
+  tokenHash  String     @unique @map("token_hash") @db.VarChar(64)
+  // 会话（设备登录）标识，同一会话的 refresh 轮换前后保持不变；access JWT 的 sid 即此值。
+  // 实现阶段新增，见 README「相对设计文档的偏离」。
+  familyId   String     @map("family_id") @db.Uuid
+  clientType ClientType @map("client_type")
+  expiresAt  DateTime   @map("expires_at") @db.Timestamptz(3)
+  revokedAt  DateTime?  @map("revoked_at") @db.Timestamptz(3)
+  // 吊销原因：rotated 轮换 / logout 登出 / password 改密 / admin 后台重置 / reuse 复用检测。
+  // 复用检测只针对 rotated，避免改密后旧设备的陈旧 token 误伤当前会话。实现阶段新增。
+  revokedReason String? @map("revoked_reason") @db.VarChar(16)
+  userAgent  String?    @map("user_agent") @db.VarChar(255)
+  ip         String?    @db.Inet
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt], map: "idx_refresh_tokens_user")
+  @@index([userId, clientType], map: "idx_refresh_tokens_user_client")
+  @@index([familyId], map: "idx_refresh_tokens_family")
+  @@map("refresh_tokens")
+}
+
+model Course {
+  id                 String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name               String       @db.VarChar(60)
+  description        String?      @db.Text
+  term               String?      @db.VarChar(32)
+  joinCode           String       @map("join_code") @db.VarChar(16) // 字符集 ABCDEFGHJKMNPQRSTUVWXYZ23456789，≥10 位，存大写；迁移改为部分唯一 WHERE deleted_at IS NULL
+  joinCodeExpiresAt  DateTime     @map("join_code_expires_at") @db.Timestamptz(3)
+  status             CourseStatus @default(draft)
+  ownerId            String       @map("owner_id") @db.Uuid // 必须是全局 teacher，不能是 admin
+  createdById        String       @map("created_by_id") @db.Uuid
+  createdAt          DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt          DateTime?    @map("deleted_at") @db.Timestamptz(3)
+
+  owner     User           @relation("CourseOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  createdBy User           @relation("CourseCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  members   CourseMember[]
+  classes   Class[]
+  questions Question[]
+  tags      Tag[]
+  attachments Attachment[]
+
+  @@unique([joinCode])
+  @@index([ownerId], map: "idx_courses_owner_id")
+  @@index([createdById], map: "idx_courses_created_by_id")
+  @@index([status], map: "idx_courses_status")
+  @@index([term], map: "idx_courses_term")
+  @@map("courses")
+}
+
+model Class {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  courseId  String    @map("course_id") @db.Uuid
+  name      String    @db.VarChar(40)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  course    Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  members   CourseMember[]
+  questions Question[]
+
+  @@unique([id, courseId], map: "uq_classes_id_course")
+  @@unique([courseId, name])
+  @@index([courseId], map: "idx_classes_course_id")
+  @@map("classes")
+}
+
+model CourseMember {
+  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  courseId     String       @map("course_id") @db.Uuid
+  userId       String       @map("user_id") @db.Uuid
+  classId      String?      @map("class_id") @db.Uuid // 单列：一门课同一成员同一时刻至多一个班级（或未分班），调班即覆盖
+  role         CourseRole   @default(student)
+  removalKind  RemovalKind? @map("removal_kind")
+  joinedAt     DateTime     @default(now()) @map("joined_at") @db.Timestamptz(3)
+  deletedAt    DateTime?    @map("deleted_at") @db.Timestamptz(3)
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  class  Class? @relation(fields: [classId, courseId], references: [id, courseId], onDelete: Restrict)
+
+  // 在籍唯一：迁移改为 WHERE deleted_at IS NULL
+  @@unique([courseId, userId])
+  @@index([userId], map: "idx_course_members_user_id")
+  @@index([courseId, role], map: "idx_course_members_course_role")
+  @@index([classId], map: "idx_course_members_class_id")
+  @@map("course_members")
+}
+
+model Question {
+  id               String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  courseId         String         @map("course_id") @db.Uuid
+  classId          String?        @map("class_id") @db.Uuid
+  authorId         String         @map("author_id") @db.Uuid
+  title            String         @db.VarChar(80)
+  body             String         @db.Text
+  status           QuestionStatus @default(open)
+  acceptedAnswerId String?        @unique @map("accepted_answer_id") @db.Uuid // 一题一行天然最多一条；迁移改为部分唯一 WHERE accepted_answer_id IS NOT NULL，见 database.md 第 6 节
+  isAnonymous      Boolean        @default(false) @map("is_anonymous") // 仅学生可在创建时为 true，创建后不可改
+  pinnedAt         DateTime?      @map("pinned_at") @db.Timestamptz(3)
+  hiddenAt         DateTime?      @map("hidden_at") @db.Timestamptz(3) // 隐藏（与软删 deleted_at 独立）；status 不再取 hidden，见迁移 20261111000000
+  lastActivityAt   DateTime       @default(now()) @map("last_activity_at") @db.Timestamptz(3)
+  editedAt         DateTime?      @map("edited_at") @db.Timestamptz(3) // 作者改过标题或正文；已采纳后仍可更新；不保留历史
+  viewCount        Int            @default(0) @map("view_count")
+  voteCount        Int            @default(0) @map("vote_count")
+  answerCount      Int            @default(0) @map("answer_count")
+  commentCount     Int            @default(0) @map("comment_count")
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt        DateTime?      @map("deleted_at") @db.Timestamptz(3)
+
+  course         Course        @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  class          Class?        @relation(fields: [classId, courseId], references: [id, courseId], onDelete: Restrict)
+  author         User          @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  acceptedAnswer Answer?       @relation("AcceptedAnswer", fields: [acceptedAnswerId], references: [id], onDelete: SetNull)
+  answers        Answer[]      @relation("QuestionAnswers")
+  comments       Comment[]
+  tags           QuestionTag[]
+
+  @@index([courseId, createdAt(sort: Desc)], map: "idx_questions_course_created")
+  @@index([courseId, status], map: "idx_questions_course_status")
+  @@index([courseId, lastActivityAt(sort: Desc)], map: "idx_questions_course_activity")
+  @@index([courseId, pinnedAt], map: "idx_questions_course_pinned")
+  @@index([classId, createdAt(sort: Desc)], map: "idx_questions_class_created")
+  @@index([authorId, createdAt(sort: Desc)], map: "idx_questions_author_id")
+  @@map("questions")
+}
+
+model Answer {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  questionId   String    @map("question_id") @db.Uuid
+  authorId     String    @map("author_id") @db.Uuid
+  body         String    @db.Text
+  isOfficial   Boolean   @default(false) @map("is_official")
+  hiddenAt     DateTime? @map("hidden_at") @db.Timestamptz(3)
+  voteCount    Int       @default(0) @map("vote_count")
+  commentCount Int       @default(0) @map("comment_count")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  question   Question  @relation("QuestionAnswers", fields: [questionId], references: [id], onDelete: Restrict)
+  author     User      @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  acceptedBy Question? @relation("AcceptedAnswer")
+  comments   Comment[]
+
+  @@index([questionId, createdAt], map: "idx_answers_question_created")
+  @@index([authorId, createdAt(sort: Desc)], map: "idx_answers_author_id")
+  @@map("answers")
+}
+
+model Comment {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  authorId   String    @map("author_id") @db.Uuid
+  questionId String?   @map("question_id") @db.Uuid
+  answerId   String?   @map("answer_id") @db.Uuid
+  parentId   String?   @map("parent_id") @db.Uuid
+  body       String    @db.Text
+  hiddenAt   DateTime? @map("hidden_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt  DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  author   User      @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  question Question? @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  answer   Answer?   @relation(fields: [answerId], references: [id], onDelete: Restrict)
+  parent   Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Restrict)
+  replies  Comment[] @relation("CommentReplies")
+
+  @@index([questionId, createdAt], map: "idx_comments_question_created")
+  @@index([answerId, createdAt], map: "idx_comments_answer_created")
+  @@index([parentId], map: "idx_comments_parent_id")
+  @@index([authorId], map: "idx_comments_author_id")
+  @@map("comments")
+}
+
+model Tag {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  courseId  String    @map("course_id") @db.Uuid
+  name      String    @db.VarChar(40)
+  slug      String    @db.VarChar(40)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  course    Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  questions QuestionTag[]
+
+  @@unique([courseId, slug])
+  @@map("tags")
+}
+
+model QuestionTag {
+  questionId String   @map("question_id") @db.Uuid
+  tagId      String   @map("tag_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  tag      Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([questionId, tagId])
+  @@index([tagId], map: "idx_question_tags_tag_id")
+  @@map("question_tags")
+}
+
+model Vote {
+  id         String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String         @map("user_id") @db.Uuid
+  targetType VoteTargetType @map("target_type")
+  targetId   String         @map("target_id") @db.Uuid
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, targetType, targetId])
+  @@index([targetType, targetId], map: "idx_votes_target")
+  @@map("votes")
+}
+
+model Notification {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  recipientId String           @map("recipient_id") @db.Uuid
+  actorId     String?          @map("actor_id") @db.Uuid
+  type        NotificationType
+  entityType  String?          @map("entity_type") @db.VarChar(32)
+  entityId    String?          @map("entity_id") @db.Uuid
+  courseId    String?          @map("course_id") @db.Uuid
+  payload     Json             @default("{}")
+  readAt      DateTime?        @map("read_at") @db.Timestamptz(3)
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  deletedAt   DateTime?        @map("deleted_at") @db.Timestamptz(3)
+
+  recipient User  @relation("NotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  actor     User? @relation("NotificationActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([recipientId, createdAt(sort: Desc)], map: "idx_notifications_inbox")
+  @@index([courseId], map: "idx_notifications_course_id")
+  @@map("notifications")
+}
+
+model Attachment {
+  id           String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  uploaderId   String                @map("uploader_id") @db.Uuid
+  courseId     String                @map("course_id") @db.Uuid
+  objectKey    String                @unique @map("object_key") @db.VarChar(512)
+  originalName String                @map("original_name") @db.VarChar(255)
+  mimeType     String                @map("mime_type") @db.VarChar(127)
+  sizeBytes    Int                   @map("size_bytes")
+  targetType   AttachmentTargetType? @map("target_type")
+  targetId     String?               @map("target_id") @db.Uuid
+  status       AttachmentStatus      @default(pending)
+  createdAt    DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  deletedAt    DateTime?             @map("deleted_at") @db.Timestamptz(3)
+
+  uploader User   @relation(fields: [uploaderId], references: [id], onDelete: Restrict)
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Restrict)
+
+  @@index([targetType, targetId], map: "idx_attachments_target")
+  @@index([status, createdAt], map: "idx_attachments_pending")
+  @@index([courseId], map: "idx_attachments_course_id")
+  @@map("attachments")
+}

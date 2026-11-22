@@ -1,0 +1,10 @@
+=== full npm test start (clean rerun after interrupt): 2026-11-19 03:50:32 PST ===
+MARKDOWN_CASES_FILE=/workspace/dayi-qa/frontend-review/qa-site-backend-review-711-20261119/shared/markdown-image-cases.json
+dbs before full:
+   datname    
+--------------
+ qa_site
+ qa_site_test
+(2 rows)
+
+full end: 2026-11-19 03:52:09 PST exit=0

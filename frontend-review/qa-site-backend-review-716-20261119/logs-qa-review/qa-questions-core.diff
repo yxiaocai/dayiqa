@@ -1,0 +1,45 @@
+--- /workspace/dayi-qa/frontend-review/qa-site-backend-review-711-20261119/backend/test/qa-questions-core.e2e-spec.ts	1969-12-31 16:00:00.000000000 -0800
++++ /workspace/dayi-qa/frontend-review/qa-site-backend-review-716-20261119/parent/backend/test/qa-questions-core.e2e-spec.ts	1969-12-31 16:00:00.000000000 -0800
+@@ -262,6 +262,42 @@
+       expect((await api.patch(`/questions/${q.id}`, qa.tok.stu, { status: 'open' })).body.data.status).toBe('open');
+     });
+ 
++    it.each([
++      ['title', false], ['body', false], ['title', true], ['body', true],
++    ] as const)('规则15.10：非作者本课老师混status与%s（同值=%s）403且整单无业务写入', async (field, same) => {
++      const q = await qa.ask(qa.tok.stu);
++      const snapshot = async () => ({
++        question: await qa.question(q.id),
++        course: await ctx.prisma.course.findUniqueOrThrow({ where: { id: qa.cid } }),
++        tags: await ctx.prisma.questionTag.findMany({ where: { questionId: q.id }, orderBy: { tagId: 'asc' } }),
++        notifications: await ctx.prisma.notification.findMany({ orderBy: { id: 'asc' } }),
++      });
++      const before = await snapshot();
++      const r = await api.patch(`/questions/${q.id}`, qa.tok.co, {
++        status: 'closed', [field]: same ? q[field] : (field === 'title' ? '老师不应改写标题' : '老师不应改写正文'),
++      });
++      expect(codeOf(r)).toEqual([403, 'FORBIDDEN']);
++      expect(await snapshot()).toEqual(before);
++    });
++
++    it('规则15.10：已有非空editedAt后仅改status保持原时间', async () => {
++      const q = await qa.ask(qa.tok.stu);
++      ctx.clock.freeze();
++      const edited = await api.patch(`/questions/${q.id}`, qa.tok.stu, { body: '先由作者实际编辑正文' });
++      expect(edited.status).toBe(200);
++      expect(edited.body.data.editedAt).toEqual(expect.any(String));
++      const original = edited.body.data.editedAt;
++      ctx.clock.advance(60_000);
++      const closed = await api.patch(`/questions/${q.id}`, qa.tok.co, { status: 'closed' });
++      expect(closed.status).toBe(200);
++      expect(closed.body.data).toMatchObject({ status: 'closed', editedAt: original });
++      ctx.clock.advance(60_000);
++      const opened = await api.patch(`/questions/${q.id}`, qa.tok.stu, { status: 'open' });
++      expect(opened.status).toBe(200);
++      expect(opened.body.data).toMatchObject({ status: 'open', editedAt: original });
++      expect((await qa.question(q.id)).editedAt?.toISOString()).toBe(original);
++    });
++
+     it('校验：空请求体 / 非法 status / 标题或正文不合法 / 外链图片 → 400；404 先于 400 的 DTO 之外的业务判定', async () => {
+       const q = await qa.ask(qa.tok.stu);
+       for (const b of [{}, { status: 'answered' }, { status: 'hidden' }, { title: '短' }, { body: '' }, { body: 'x'.repeat(10001) }]) {

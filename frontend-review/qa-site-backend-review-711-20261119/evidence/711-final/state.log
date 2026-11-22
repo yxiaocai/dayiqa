@@ -1,0 +1,91 @@
+
+> dayi-qa-backend@1.0.0 test
+> jest --runInBand --runTestsByPath test/qa-state.e2e-spec.ts
+
+PostgreSQL 已在运行
+warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+For more information, see: https://pris.ly/prisma-config
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "qa_site_test_run_208200_b8093568", schema "public" at "127.0.0.1:5432"
+
+2 migrations found in prisma/migrations
+
+Applying migration `20261110000000_init`
+Applying migration `20261111000000_questions_hidden_at`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261110000000_init/
+    └─ migration.sql
+  └─ 20261111000000_questions_hidden_at/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+PASS test/qa-state.e2e-spec.ts (17.774 s)
+  问答状态、计数、采纳与并发正式验收
+    ✓ 规则15.2：提问者、老师不能采纳自己；老师可以采提问者自答 (464 ms)
+    ✓ 采纳幂等、改采与取消；新旧作者均收到通知，重复不发；closed始终保持closed (426 ms)
+    ✓ 已采纳回答hide自动取消：closed保持closed，恢复不重新采纳；作者锁定编辑/删除 (399 ms)
+    ✓ 已采纳回答delete自动取消：closed保持closed，恢复不重新采纳；作者锁定编辑/删除 (367 ms)
+    ✓ 不可采纳隐藏/软删回答，不能采纳其他问题的回答 (384 ms)
+    ✓ 规则15.1：问题已软删hide/unhide404；前台恢复只清软删，后台一次清两状态；后台列表权限 (413 ms)
+    ✓ 归档问题管理动作409；后台取消归档后恢复可写，且不扩展归档字段编辑 (370 ms)
+    ✓ 计数：直属追问+有效回答下有效追问；回答失效期间其下追问变动只改回答计数，恢复时补回 (413 ms)
+    ✓ 并发隐藏/删除/恢复同回答与追问：每一轮明细重算一致，不重复扣减或出现负数 (556 ms)
+    ✓ 问题与回答点赞并发PUT/DELETE幂等，不能赞自己；官方标识可取消，不等于采纳且不发通知 (486 ms)
+    ✓ 并发置顶上限3、取消置顶释放；并发采纳最终只有一条 (372 ms)
+    ✓ 我的问题/回答只返回仍在籍课程，退出后不再出现 (274 ms)
+    规则15.9隐藏状态与归档恢复约束
+      ✓ 内部状态open隐藏时不能改status，先unhide后按实际采纳重开 (316 ms)
+      ✓ 内部状态answered隐藏时不能改status，先unhide后按实际采纳重开 (320 ms)
+      ✓ 内部状态closed隐藏时不能改status，先unhide后按实际采纳重开 (287 ms)
+      ✓ 隐藏限制只针对status，作者/老师仍可回答、两类追问、点赞和采纳 (411 ms)
+      ✓ 归档课程frontend仅可单独status:active，先恢复再编辑，其它归档例外不变 (289 ms)
+      ✓ 归档课程admin仅可单独status:active，先恢复再编辑，其它归档例外不变 (309 ms)
+      隐藏问题PATCH status:open
+        ✓ 作者应返回stu对应状态且不写入 (273 ms)
+        ✓ 共同授课应返回co对应状态且不写入 (256 ms)
+        ✓ 负责人应返回owner对应状态且不写入 (263 ms)
+        ✓ 其他学生应返回stu2对应状态且不写入 (263 ms)
+        ✓ 非成员应返回outsider对应状态且不写入 (294 ms)
+        ✓ 未任教老师应返回otherTeacher对应状态且不写入 (249 ms)
+        ✓ 管理员前台应返回admin对应状态且不写入 (290 ms)
+        ✓ 未登录应返回null对应状态且不写入 (281 ms)
+      隐藏问题PATCH status:closed
+        ✓ 作者应返回stu对应状态且不写入 (295 ms)
+        ✓ 共同授课应返回co对应状态且不写入 (295 ms)
+        ✓ 负责人应返回owner对应状态且不写入 (292 ms)
+        ✓ 其他学生应返回stu2对应状态且不写入 (322 ms)
+        ✓ 非成员应返回outsider对应状态且不写入 (337 ms)
+        ✓ 未任教老师应返回otherTeacher对应状态且不写入 (275 ms)
+        ✓ 管理员前台应返回admin对应状态且不写入 (294 ms)
+        ✓ 未登录应返回null对应状态且不写入 (269 ms)
+    采纳不可用回答与改采通知最终契约
+      ✓ 提问者可见自己的隐藏回答时409；软删后连作者也不可见，优先404 (280 ms)
+      ✓ 对采纳无权限的学生：目标隐藏且非作者404，目标可见时仍按既有规则403 (266 ms)
+      ✓ HTTP通知：改采原作者的acceptance_changed指向原回答，新作者answer_accepted指向新回答 (268 ms)
+      hidden回答
+        ✓ 提问者不可见目标：不可见优先404，有采纳权限且可见则409 (249 ms)
+        ✓ 本课共同授课可见：不可见优先404，有采纳权限且可见则409 (249 ms)
+        ✓ 负责人可见：不可见优先404，有采纳权限且可见则409 (294 ms)
+        ✓ 非成员：不可见优先404，有采纳权限且可见则409 (247 ms)
+        ✓ 管理员前台：不可见优先404，有采纳权限且可见则409 (255 ms)
+        ✓ 未任教老师：不可见优先404，有采纳权限且可见则409 (257 ms)
+        ✓ 未登录：不可见优先404，有采纳权限且可见则409 (240 ms)
+      deleted回答
+        ✓ 提问者不可见目标：不可见优先404，有采纳权限且可见则409 (256 ms)
+        ✓ 本课共同授课可见：不可见优先404，有采纳权限且可见则409 (254 ms)
+        ✓ 负责人可见：不可见优先404，有采纳权限且可见则409 (232 ms)
+        ✓ 非成员：不可见优先404，有采纳权限且可见则409 (252 ms)
+        ✓ 管理员前台：不可见优先404，有采纳权限且可见则409 (258 ms)
+        ✓ 未任教老师：不可见优先404，有采纳权限且可见则409 (250 ms)
+        ✓ 未登录：不可见优先404，有采纳权限且可见则409 (243 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       51 passed, 51 total
+Snapshots:   0 total
+Time:        17.813 s
+Ran all test suites within paths "test/qa-state.e2e-spec.ts".

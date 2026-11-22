@@ -1,0 +1,45 @@
+===== START build 2026-11-19 03:55:21 PT cmd: npm run build =====
+
+> qa-site-frontend@0.3.3 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 21ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 3.5s
+  Running TypeScript ...
+  Finished TypeScript in 2.9s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/16) ...
+  Generating static pages using 7 workers (4/16) 
+  Generating static pages using 7 workers (8/16) 
+  Generating static pages using 7 workers (12/16) 
+✓ Generating static pages using 7 workers (16/16) in 308ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /account/password
+├ ○ /admin
+├ ○ /admin/content
+├ ○ /admin/courses
+├ ○ /admin/users
+├ ○ /ask
+├ ○ /join
+├ ○ /login
+├ ○ /me
+├ ○ /notifications
+├ ƒ /q/[id]
+├ ƒ /q/[id]/edit
+├ ○ /teacher
+├ ƒ /teacher/courses/[id]
+└ ○ /teacher/moderation
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+===== END build exit=0 elapsed=8.089s 2026-11-19 03:55:29 PT =====

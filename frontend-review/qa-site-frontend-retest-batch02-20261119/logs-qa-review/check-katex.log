@@ -1,0 +1,16 @@
+===== START check-katex 2026-11-19 03:55:08 PT cmd: npm run check:katex =====
+
+> qa-site-frontend@0.3.3 check:katex
+> node --import ./scripts/markdown-check-register.mjs scripts/check-katex.ts
+
+PASS  katexOptions = {"trust":false,"throwOnError":false,"strict":"ignore","maxSize":50,"maxExpand":1000,"output":"htmlAndMathml"}
+PASS  \includegraphics{https://x/y.png}
+PASS  \href{https://x}{a}
+PASS  \url{https://x}
+PASS  \htmlClass{a}{b}
+PASS  \htmlData{a=b}{c}
+
+KaTeX 直接渲染: 5/5 通过；MarkdownViewer 管线: 10/10 通过
+PASS  rehype-katex 实际使用 katex 0.19.1
+All KaTeX checks passed
+===== END check-katex exit=0 elapsed=0.992s 2026-11-19 03:55:09 PT =====
