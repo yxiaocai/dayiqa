@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import type { Course } from '@prisma/client';
 import { TestCtx, bearer, makeUser, webLogin } from './helpers';
 
@@ -54,6 +55,24 @@ export function randomCode() {
   let s = '';
   for (let i = 0; i < 12; i++) s += ALPHA[Math.floor(Math.random() * ALPHA.length)];
   return s;
+}
+
+/** 直接写入一条已完成上传的附件，供归属校验用例引用（不走预签名）。 */
+export async function seedReadyAttachment(ctx: TestCtx, uploaderId: string, courseId: string) {
+  const id = randomUUID();
+  await ctx.prisma.attachment.create({
+    data: {
+      id,
+      uploaderId,
+      courseId,
+      objectKey: `c/${courseId}/${id}`,
+      originalName: 'a.png',
+      mimeType: 'image/png',
+      sizeBytes: 68,
+      status: 'ready',
+    },
+  });
+  return id;
 }
 
 export async function addMember(

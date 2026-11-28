@@ -4,11 +4,13 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AppException, Errors } from '../common/errors/app-exception';
 import { Paged } from '../common/interceptors/response.interceptor';
+import { scanMarkdownImages } from '../common/utils/markdown-images';
 import { isUuid } from '../common/utils/misc';
+import { AttachmentsService } from '../uploads/attachments.service';
 import { RATE_LIMIT_STORE, RateLimitStore } from '../rate-limit/rate-limit.store';
 import {
   AdminListQuestionsQuery, AdminSearchQuery, CreateQuestionDto, FeedQuery, ListCourseQuestionsQuery, PageQuery,
-  SearchQuery, UpdateQuestionDto,
+  SearchQuery, TeacherQueueQuery, UpdateQuestionDto,
 } from './dto/qa.dto';
 import { QCtx, QaCore, contentVisible } from './qa-core';
 import { QaNotifier } from './qa-notifier';
@@ -27,6 +29,7 @@ export class QuestionsService {
     private readonly prisma: PrismaService,
     private readonly notifier: QaNotifier,
     @Inject(RATE_LIMIT_STORE) private readonly store: RateLimitStore,
+    private readonly attachments: AttachmentsService,
   ) {}
 
   // ------------------------------------------------------------------ 列表
@@ -122,7 +125,7 @@ export class QuestionsService {
       throw Errors.validation([{ field: 'isAnonymous', message: '当前未开放匿名提问' }]);
     }
     await this.core.rateLimitWrite(user.id);
-    this.core.checkMarkdown(dto.body, 'body', true);
+    const imageIds = this.core.checkMarkdown(dto.body, 'body', true);
 
     const id = await this.prisma.$transaction(async (tx) => {
       let classId: string | null;
@@ -140,6 +143,10 @@ export class QuestionsService {
           isAnonymous: anonymous, lastActivityAt: now,
           tags: { create: tagIds.map((tagId) => ({ tagId })) },
         },
+      });
+      await this.attachments.bind(tx, {
+        courseId, uploaderId: user.id, target: { type: 'question', id: q.id },
+        markdownIds: imageIds, extraIds: dto.attachmentIds,
       });
       return q.id;
     });
@@ -181,9 +188,15 @@ export class QuestionsService {
       const data: Prisma.QuestionUpdateInput = {};
       let edited = false;
       if (dto.title !== undefined && dto.title !== c.q.title) { data.title = dto.title; edited = true; }
-      if (dto.body !== undefined) {
-        this.core.checkMarkdown(dto.body, 'body', true);
-        if (dto.body !== c.q.body) { data.body = dto.body; edited = true; }
+      if (dto.body !== undefined || dto.attachmentIds !== undefined) {
+        const markdownIds = dto.body !== undefined
+          ? this.core.checkMarkdown(dto.body, 'body', true)
+          : scanMarkdownImages(c.q.body ?? '').attachmentIds;
+        if (dto.body !== undefined && dto.body !== c.q.body) { data.body = dto.body; edited = true; }
+        await this.attachments.bind(c.tx, {
+          courseId: c.q.courseId, uploaderId: user.id, target: { type: 'question', id },
+          markdownIds, extraIds: dto.attachmentIds,
+        });
       }
       if (dto.classId !== undefined) {
         data.class = dto.classId === null
@@ -495,6 +508,69 @@ export class QuestionsService {
       sort: 'search', page, pageSize, now: this.core.now(),
     });
     return new Paged(await this.searchItems(ids, kw, admin, new Set(), true), { page, pageSize, total });
+  }
+
+  // ------------------------------------------------------------------ 15 教师待办 / 后台队列
+
+  private withWait(item: Record<string, unknown>, now: Date) {
+    const created = Date.parse(String(item.createdAt));
+    const waitingMinutes = Number.isFinite(created) ? Math.max(0, Math.floor((now.getTime() - created) / 60_000)) : 0;
+    return { ...item, waitingMinutes };
+  }
+
+  /** GET /teacher/queue。管理员与非任课老师 403；指定的课不是自己任教的 404。 */
+  async teacherQueue(user: User, q: TeacherQueueQuery) {
+    if (user.role !== 'teacher') throw Errors.forbidden('只有任课老师可以查看待办');
+    const mine = await this.myCourses(user);
+    if (mine.teacher.length === 0) throw Errors.forbidden('只有任课老师可以查看待办');
+    if (q.courseId && !mine.teacher.includes(q.courseId)) throw Errors.notFound();
+    const scope = q.courseId ? [q.courseId] : mine.teacher;
+    const classFilter = await this.parseClassFilter(q.classId, scope);
+    const page = q.page ?? 1;
+    const pageSize = q.pageSize ?? 20;
+    const now = this.core.now();
+    const { ids, total } = await queryQuestionIds(this.prisma, {
+      viewerId: user.id, teacherCourseIds: mine.teacher, studentCourseIds: [],
+      courseId: q.courseId, classFilter, sort: 'queue', page, pageSize, now,
+    });
+    const items = await this.assemble(ids, user, new Set(mine.teacher));
+    return new Paged(items.map((item) => this.withWait(item, now)), { page, pageSize, total });
+  }
+
+  /** GET /admin/question-queue。未解决、按创建时间升序；作者按后台通道可见。 */
+  async adminQueue(admin: User, q: TeacherQueueQuery) {
+    if (q.courseId) {
+      if (!isUuid(q.courseId)) throw Errors.notFound();
+      const c = await this.prisma.course.findFirst({ where: { id: q.courseId, deletedAt: null }, select: { id: true } });
+      if (!c) throw Errors.notFound();
+    }
+    const classFilter = await this.parseAdminClass(q.classId, q.courseId);
+    const page = q.page ?? 1;
+    const pageSize = q.pageSize ?? 20;
+    const now = this.core.now();
+    const { ids, total } = await queryQuestionIds(this.prisma, {
+      viewerId: admin.id, teacherCourseIds: [], studentCourseIds: [], admin: true,
+      courseId: q.courseId, classFilter, sort: 'queue', page, pageSize, now,
+    });
+    if (ids.length === 0) return new Paged([], { page, pageSize, total });
+    const rows = await this.prisma.question.findMany({ where: { id: { in: ids } }, include: questionInclude });
+    const byId = new Map(rows.map((r) => [r.id, r]));
+    const ordered = ids.map((id) => byId.get(id)).filter((r): r is NonNullable<typeof r> => !!r);
+    const views = await this.views.questionItems(ordered, { user: admin, teacherCourses: new Set(), admin: true });
+    return new Paged(views.map((item) => this.withWait(item, now)), { page, pageSize, total });
+  }
+
+  private async parseAdminClass(raw: string | undefined, courseId?: string): Promise<ClassFilter> {
+    if (raw === undefined || raw === '' || raw.toLowerCase() === 'all') return { kind: 'all' };
+    const l = raw.toLowerCase();
+    if (l === 'none' || l === 'unassigned') return { kind: 'none' };
+    if (!isUuid(raw)) throw Errors.validation([{ field: 'classId', message: 'classId 必须是班级 id，或 all / none / unassigned' }]);
+    const c = await this.prisma.class.findFirst({
+      where: { id: raw, deletedAt: null, ...(courseId ? { courseId } : {}) },
+      select: { id: true },
+    });
+    if (!c) throw Errors.notFound();
+    return { kind: 'id', id: raw };
   }
 }
 

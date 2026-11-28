@@ -9,7 +9,7 @@ import { generateTemporaryPassword, isUuid, maskEmail } from '../common/utils/mi
 import { toUserView } from '../auth/user-view';
 import { TokenService } from '../auth/token.service';
 import { RateLimitService } from '../rate-limit/rate-limit.service';
-import { CreateAccountDto, ListUsersQuery } from './dto/admin.dto';
+import { AdminStatsQuery, CreateAccountDto, ListUsersQuery } from './dto/admin.dto';
 
 @Injectable()
 export class AdminService {
@@ -82,6 +82,32 @@ export class AdminService {
       createdAt: u.createdAt.toISOString(),
     }));
     return new Paged(items, { page, pageSize, total });
+  }
+
+  /** GET /admin/stats。只给计数，不含标题、正文、邮箱。 */
+  async stats(q: AdminStatsQuery) {
+    const createdAt: Prisma.DateTimeFilter = {};
+    if (q.from) {
+      const d = new Date(q.from);
+      if (Number.isNaN(d.getTime())) throw Errors.validation([{ field: 'from', message: '时间格式不正确' }]);
+      createdAt.gte = d;
+    }
+    if (q.to) {
+      const d = new Date(q.to);
+      if (Number.isNaN(d.getTime())) throw Errors.validation([{ field: 'to', message: '时间格式不正确' }]);
+      createdAt.lte = d;
+    }
+    if (createdAt.gte && createdAt.lte && createdAt.gte > createdAt.lte) {
+      throw Errors.validation([{ field: 'from', message: 'from 不能晚于 to' }]);
+    }
+    const when = q.from || q.to ? { createdAt } : {};
+    const [userCount, courseCount, questionCount, answerCount] = await Promise.all([
+      this.prisma.user.count({ where: { deletedAt: null, ...when } }),
+      this.prisma.course.count({ where: { deletedAt: null, ...when } }),
+      this.prisma.question.count({ where: { deletedAt: null, ...when } }),
+      this.prisma.answer.count({ where: { deletedAt: null, ...when } }),
+    ]);
+    return { userCount, courseCount, questionCount, answerCount };
   }
 
   /**

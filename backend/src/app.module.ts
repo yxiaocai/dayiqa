@@ -10,6 +10,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { QaModule } from './qa/qa.module';
 import { RateLimitModule } from './rate-limit/rate-limit.module';
+import { UploadsModule } from './uploads/uploads.module';
 import { UsersModule } from './users/users.module';
 
 @Module({
@@ -25,6 +26,7 @@ import { UsersModule } from './users/users.module';
     CoursesModule,
     QaModule,
     NotificationsModule,
+    UploadsModule,
   ],
 })
 export class AppModule implements NestModule {

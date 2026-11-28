@@ -1,5 +1,5 @@
 import { TestCtx, createTestApp, makeUser, nextIp, resetDb } from './helpers';
-import { Api, INVITE_RE, Scene, addMember, insertCourse, randomCode, scene, tokenOf } from './course-helpers';
+import { Api, INVITE_RE, Scene, addMember, insertCourse, randomCode, scene, seedReadyAttachment, tokenOf } from './course-helpers';
 
   // 规则第 15 条第 8 款：课程状态只允许 draft→active、active→archived、archived→active；其余 409 INVALID_STATE（同状态视为无迁移）
   const FROM_TO: Array<[string, string, boolean]> = [
@@ -92,12 +92,22 @@ describe('课程：创建 / 列表 / 详情 / 更新 / 删除 / 邀请码 / 加�
       expect(await ctx.prisma.course.count()).toBe(0);
     });
 
-    it('描述里的 attachment:// 引用与文字外链允许保存', async () => {
-      await makeUser(ctx, { email: 't@example.com', role: 'teacher' });
-      const r = await api.post('/courses', await tokenOf(ctx, 't@example.com'), {
-        name: '合法名称', description: '![图](attachment://abc123) 见 [官网](https://example.com)',
+    it('文字外链允许保存；新建时还没有课程 id，描述里的 attachment:// 整单拒绝且不建课', async () => {
+      const t = await makeUser(ctx, { email: 't@example.com', role: 'teacher' });
+      const tok = await tokenOf(ctx, 't@example.com');
+      const ok = await api.post('/courses', tok, { name: '合法名称', description: '见 [官网](https://example.com)' });
+      expect(ok.status).toBe(201);
+      const bad = await api.post('/courses', tok, {
+        name: '另一门课', description: '![图](attachment://abc123) 见 [官网](https://example.com)',
       });
-      expect(r.status).toBe(201);
+      expect([bad.status, bad.body.error.code]).toEqual([400, 'ATTACHMENT_INVALID']);
+      expect(await ctx.prisma.course.count({ where: { name: '另一门课' } })).toBe(0);
+      const id = await seedReadyAttachment(ctx, t.id, ok.body.data.id);
+      const patched = await api.patch(`/courses/${ok.body.data.id}`, tok, {
+        description: `![图](attachment://${id}) 见 [官网](https://example.com)`,
+      });
+      expect(patched.status).toBe(200);
+      expect(patched.body.data.description).toBe(`![图](attachment://${id}) 见 [官网](https://example.com)`);
     });
 
     it('请求里多传的 status / ownerId / joinCode 一律忽略', async () => {

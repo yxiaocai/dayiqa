@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { User } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { Errors } from '../common/errors/app-exception';
+import { AttachmentsService } from '../uploads/attachments.service';
 import { QaCore } from './qa-core';
 import { Tx } from './qa-counters';
 import {
@@ -20,7 +21,11 @@ export interface Viewer {
 /** 把数据库行装配成对外视图（作者打码、voted、课内角色都在这里统一决定） */
 @Injectable()
 export class QaViews {
-  constructor(private readonly core: QaCore, private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly core: QaCore,
+    private readonly prisma: PrismaService,
+    private readonly attachments: AttachmentsService,
+  ) {}
 
   async votedSet(db: Db, userId: string, type: 'question' | 'answer', ids: string[]): Promise<Set<string>> {
     if (ids.length === 0) return new Set();
@@ -36,9 +41,10 @@ export class QaViews {
     const row = await db.question.findUnique({ where: { id: questionId }, include: questionInclude });
     if (!row) throw Errors.notFound();
     const voted = await this.votedSet(db, viewer.user.id, 'question', [questionId]);
+    const atts = await this.attachments.forTargets(db, [{ type: 'question', id: questionId }]);
     return toQuestionView(row, {
       viewerId: viewer.user.id, revealAuthor: viewer.isTeacher, voted: voted.has(questionId), withBody: true,
-    });
+    }, atts.get(`question:${questionId}`) ?? []);
   }
 
   /** 问题列表项（不带正文）；teacherCourses 为调用者在其中任教的课程集合 */
@@ -46,13 +52,16 @@ export class QaViews {
     rows: QuestionRow[], viewer: { user: User; teacherCourses: Set<string>; admin?: boolean }, withBody = false,
   ) {
     const voted = await this.votedSet(this.prisma, viewer.user.id, 'question', rows.map((r) => r.id));
+    const atts = withBody
+      ? await this.attachments.forTargets(this.prisma, rows.map((r) => ({ type: 'question' as const, id: r.id })))
+      : new Map<string, unknown[]>();
     return rows.map((r) =>
       toQuestionView(r, {
         viewerId: viewer.user.id,
         revealAuthor: viewer.admin === true || viewer.teacherCourses.has(r.courseId),
         voted: voted.has(r.id),
         withBody,
-      }),
+      }, atts.get(`question:${r.id}`) ?? []),
     );
   }
 
@@ -65,6 +74,7 @@ export class QaViews {
     const ownerId = q.course?.ownerId ?? (await this.prisma.course.findUniqueOrThrow({ where: { id: q.courseId }, select: { ownerId: true } })).ownerId;
     const roleOf = await this.core.roleResolver(q.courseId, ownerId, rows.map((r) => r.authorId));
     const voted = await this.votedSet(db, viewer.user.id, 'answer', rows.map((r) => r.id));
+    const atts = await this.attachments.forTargets(db, rows.map((r) => ({ type: 'answer' as const, id: r.id })));
     return rows.map((a) =>
       toAnswerView(
         a,
@@ -74,6 +84,7 @@ export class QaViews {
           courseRoleOf: roleOf,
         },
         voted.has(a.id),
+        atts.get(`answer:${a.id}`) ?? [],
       ),
     );
   }
@@ -96,12 +107,13 @@ export class QaViews {
   ) {
     const owner = await this.prisma.course.findUniqueOrThrow({ where: { id: q.courseId }, select: { ownerId: true } });
     const roleOf = await this.core.roleResolver(q.courseId, owner.ownerId, rows.map((r) => r.authorId));
+    const atts = await this.attachments.forTargets(db, rows.map((r) => ({ type: 'comment' as const, id: r.id })));
     return rows.map((c) =>
       toCommentView(c, {
         viewerId: viewer.user.id, revealAuthor: viewer.isTeacher,
         question: { authorId: q.authorId, isAnonymous: q.isAnonymous, acceptedAnswerId: q.acceptedAnswerId },
         courseRoleOf: roleOf,
-      }),
+      }, atts.get(`comment:${c.id}`) ?? []),
     );
   }
 

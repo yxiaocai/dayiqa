@@ -8,6 +8,7 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
 import { createValidationPipe } from './common/utils/validation';
 import { APP_CONFIG, AppConfig } from './config/app-config';
+import { mountObjectRoutes } from './uploads/object-http';
 
 /** main.ts 与 e2e 测试共用：统一挂载前缀、CORS、Cookie、校验、异常过滤与响应包装 */
 export function configureApp(app: INestApplication): void {
@@ -17,6 +18,8 @@ export function configureApp(app: INestApplication): void {
   express.set('trust proxy', cfg.trustProxy);
   express.disable('x-powered-by');
   express.use(helmet());
+  // 签名上传 / 下载在 JSON 解析之前挂上，响应保持原始字节，不走统一包装。
+  mountObjectRoutes(app);
   express.use(json({ limit: '1mb' }));
   express.use(cookieParser());
 

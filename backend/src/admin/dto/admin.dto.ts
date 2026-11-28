@@ -20,6 +20,19 @@ export class CreateAccountDto {
   displayName: string;
 }
 
+/** GET /admin/stats。from / to 可选，按创建时间过滤；不返回任何正文。 */
+export class AdminStatsQuery {
+  @IsOptional()
+  @IsString()
+  @MaxLength(40, { message: 'from 过长' })
+  from?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(40, { message: 'to 过长' })
+  to?: string;
+}
+
 export class ListUsersQuery {
   @IsOptional()
   @Transform(trim)

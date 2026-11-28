@@ -27,6 +27,14 @@ export interface AppConfig {
   qaWriteMaxPerMinute: number;
   /** 搜索限流：每用户每分钟次数（api.md 第 14 节，默认 30） */
   searchMaxPerMinute: number;
+  /** 申请上传：同一用户每分钟次数（api.md 1.4，默认 10） */
+  uploadMaxPerMinute: number;
+  /** 预签名 PUT 有效秒数 */
+  uploadPutTtlSeconds: number;
+  /** 本地对象存储目录（对象不公共读，只通过签名 URL 访问） */
+  uploadDir: string;
+  /** 签名 URL 的公网前缀（无末尾斜杠）。空则返回以 /api/v1 开头的路径 */
+  uploadPublicBase: string;
   /** 匿名提问总开关（api.md 6.2）；关闭后学生传 isAnonymous=true 返回 400 VALIDATION_ERROR */
   anonymousQuestionsEnabled: boolean;
   /** argon2id 内存开销（KiB），默认 19456 = 19 MiB（权限文档要求不低于此值） */
@@ -95,6 +103,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     refreshGraceSeconds: int(env, 'REFRESH_GRACE_SECONDS', 10, errors, 0),
     qaWriteMaxPerMinute: int(env, 'QA_WRITE_MAX_PER_MINUTE', 20, errors),
     searchMaxPerMinute: int(env, 'SEARCH_MAX_PER_MINUTE', 30, errors),
+    uploadMaxPerMinute: int(env, 'UPLOAD_MAX_PER_MINUTE', 10, errors),
+    uploadPutTtlSeconds: int(env, 'UPLOAD_PUT_TTL_SECONDS', 900, errors),
+    uploadDir: env.UPLOAD_DIR || '',
+    uploadPublicBase: (env.UPLOAD_PUBLIC_BASE || '').trim().replace(/\/+$/, ''),
     anonymousQuestionsEnabled: env.ANONYMOUS_QUESTIONS_ENABLED === 'false' ? false : true,
     argon2MemoryKiB: int(env, 'ARGON2_MEMORY_KIB', 19456, errors, 19456),
     argon2TimeCost: int(env, 'ARGON2_TIME_COST', 2, errors, 2),

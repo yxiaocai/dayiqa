@@ -6,6 +6,7 @@ import { AppException, Errors } from '../common/errors/app-exception';
 import { Paged } from '../common/interceptors/response.interceptor';
 import { assertNoExternalImages } from '../common/utils/markdown-images';
 import { isUuid } from '../common/utils/misc';
+import { AttachmentsService } from '../uploads/attachments.service';
 import { RATE_LIMIT_STORE, RateLimitStore } from '../rate-limit/rate-limit.store';
 import { CourseAccessService, CourseRoleName } from '../course-access/course-access.service';
 import {
@@ -36,6 +37,7 @@ export class CoursesService {
     private readonly access: CourseAccessService,
     @Inject(RATE_LIMIT_STORE) private readonly store: RateLimitStore,
     @Inject(CLOCK) private readonly clock: Clock,
+    private readonly attachments: AttachmentsService,
   ) {}
 
   // ------------------------------------------------------------------ 视图辅助
@@ -138,8 +140,9 @@ export class CoursesService {
 
   /** POST /courses（仅全局 teacher）与 POST /admin/courses（ownerId 必须是老师）共用 */
   async create(dto: CreateCourseDto, ownerId: string, createdById: string) {
-    // 课程描述适用外链图片禁则；attachment:// 引用的归属校验待附件模块（见 markdown-images.ts TODO）
-    assertNoExternalImages(dto.description ?? null, 'description');
+    // 新建课程时还没有 courseId，描述里不能引用附件；建好后再用 PATCH 挂图片。
+    const imageIds = assertNoExternalImages(dto.description ?? null, 'description');
+    if (imageIds.length > 0) throw new AppException(400, 'ATTACHMENT_INVALID', '附件无效');
     const created = await this.retryOnUnique(() =>
       this.prisma.$transaction(async (tx) => {
         const code = await this.freshCode(tx);
@@ -216,7 +219,7 @@ export class CoursesService {
     if (dto.status !== undefined && !isAllowedCourseTransition(row.status, dto.status)) {
       throw new AppException(409, 'INVALID_STATE', `课程状态不能从 ${row.status} 改为 ${dto.status}`);
     }
-    if (dto.description !== undefined) assertNoExternalImages(dto.description, 'description');
+    const imageIds = dto.description !== undefined ? assertNoExternalImages(dto.description, 'description') : null;
 
     const data: Prisma.CourseUpdateManyMutationInput = {};
     if (dto.name !== undefined) data.name = dto.name;
@@ -224,10 +227,19 @@ export class CoursesService {
     if (dto.term !== undefined) data.term = dto.term ? dto.term : null;
     if (dto.status !== undefined) data.status = dto.status;
 
-    // 条件更新（比较并交换）：并发下「别人刚刚改了状态」时本次不得覆盖，按最新状态重新判定
-    const r = await this.prisma.course.updateMany({
-      where: { id: courseId, deletedAt: null, status: row.status },
-      data,
+    // 条件更新（比较并交换）：并发下「别人刚刚改了状态」时本次不得覆盖，按最新状态重新判定。
+    // 描述里的附件在同一事务里绑定，校验失败则整单回滚。
+    const r = await this.prisma.$transaction(async (tx) => {
+      const result = await tx.course.updateMany({
+        where: { id: courseId, deletedAt: null, status: row.status },
+        data,
+      });
+      if (result.count === 1 && imageIds) {
+        await this.attachments.bind(tx, {
+          courseId, uploaderId: actor.user.id, target: { type: 'course', id: courseId }, markdownIds: imageIds,
+        });
+      }
+      return result;
     });
     if (r.count !== 1) {
       const again = await this.loadRow(courseId);

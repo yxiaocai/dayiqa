@@ -39,7 +39,7 @@ export interface QuestionViewOpts {
   withBody: boolean;
 }
 
-export function toQuestionView(q: QuestionRow, o: QuestionViewOpts) {
+export function toQuestionView(q: QuestionRow, o: QuestionViewOpts, attachments: unknown[] = []) {
   const showAuthor = !q.isAnonymous || o.revealAuthor || (o.viewerId !== null && o.viewerId === q.authorId);
   const view: Record<string, unknown> = {
     id: q.id,
@@ -73,7 +73,7 @@ export function toQuestionView(q: QuestionRow, o: QuestionViewOpts) {
   };
   if (o.withBody) {
     view.body = q.body;
-    view.attachments = []; // TODO（附件模块）
+    view.attachments = attachments;
   }
   return view;
 }
@@ -101,7 +101,7 @@ function authorOf(
   };
 }
 
-export function toAnswerView(a: AnswerRow, ctx: ContentViewCtx, voted: boolean) {
+export function toAnswerView(a: AnswerRow, ctx: ContentViewCtx, voted: boolean, attachments: unknown[] = []) {
   return {
     id: a.id,
     questionId: a.questionId,
@@ -112,7 +112,7 @@ export function toAnswerView(a: AnswerRow, ctx: ContentViewCtx, voted: boolean) 
     voted,
     voteCount: a.voteCount,
     commentCount: a.commentCount,
-    attachments: [] as unknown[], // TODO（附件模块）
+    attachments,
     hiddenAt: iso(a.hiddenAt),
     deletedAt: iso(a.deletedAt),
     createdAt: a.createdAt.toISOString(),
@@ -120,7 +120,7 @@ export function toAnswerView(a: AnswerRow, ctx: ContentViewCtx, voted: boolean) 
   };
 }
 
-export function toCommentView(c: CommentRow, ctx: ContentViewCtx) {
+export function toCommentView(c: CommentRow, ctx: ContentViewCtx, attachments: unknown[] = []) {
   return {
     id: c.id,
     questionId: c.questionId,
@@ -128,7 +128,7 @@ export function toCommentView(c: CommentRow, ctx: ContentViewCtx) {
     parentId: c.parentId,
     body: c.body,
     author: authorOf(c.author, ctx),
-    attachments: [] as unknown[], // TODO（附件模块）
+    attachments,
     hiddenAt: iso(c.hiddenAt),
     deletedAt: iso(c.deletedAt),
     createdAt: c.createdAt.toISOString(),

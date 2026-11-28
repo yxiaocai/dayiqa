@@ -68,6 +68,7 @@ enum AttachmentTargetType {
   question
   answer
   comment
+  course
 
   @@map("attachment_target_type")
 }

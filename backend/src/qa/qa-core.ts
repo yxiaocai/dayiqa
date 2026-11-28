@@ -162,14 +162,15 @@ export class QaCore {
   /**
    * Markdown 字段统一校验：代码之外的外链 / data: / 引用式图片 / 被禁标签整单拒绝（400 EXTERNAL_IMAGE_NOT_ALLOWED）；
    * requireContent 时，没有文字也没有图片 / 代码 / 公式则 400 VALIDATION_ERROR（api.md 1.3「空内容」）。
-   * TODO（附件模块）：attachment:// 引用的归属与状态校验（400 ATTACHMENT_INVALID）、attachmentIds 绑定与单篇 9 张上限。
+   * 返回正文里的 attachment:// id，归属与绑定由附件模块完成。
    */
-  checkMarkdown(text: string | null | undefined, field: string, requireContent: boolean): void {
+  checkMarkdown(text: string | null | undefined, field: string, requireContent: boolean): string[] {
     const scan = scanMarkdownImages(text ?? '');
     assertScanClean(scan, field);
     if (requireContent && !scan.hasText && !scan.hasMedia) {
       throw Errors.validation([{ field, message: '正文不能为空（可以只有图片、代码或公式）' }]);
     }
+    return scan.attachmentIds;
   }
 
   /** 校验班级属于本课且未删除；通过返回班级 id */

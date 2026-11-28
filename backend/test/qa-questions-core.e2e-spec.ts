@@ -1,6 +1,6 @@
 import { APP_CONFIG } from '../src/config/app-config';
 import { TestCtx, createTestApp, makeUser, resetDb } from './helpers';
-import { Api, addMember, tokenOf } from './course-helpers';
+import { Api, addMember, seedReadyAttachment, tokenOf } from './course-helpers';
 import { NIL, Qa, codeOf, qaScene } from './qa-helpers';
 
 /** 问题：创建 / 详情 / 编辑 / 删除 / 列表 / 跨课程流（api.md 第 6 节，规则第 5、9、10、14、15 条） */
@@ -96,7 +96,8 @@ describe('问答：问题的创建、详情、编辑、删除与列表', () => {
       expect((await post({ title: '😀'.repeat(80), body: 'x'.repeat(10000) })).status).toBe(201);
       expect((await post({ title: '这是一个问题标题', body: '```\nconsole.log(1)\n```' })).status).toBe(201); // 只有代码
       expect((await post({ title: '这是一个问题标题', body: '$a^2+b^2=c^2$' })).status).toBe(201); // 只有公式
-      expect((await post({ title: '这是一个问题标题', body: '![图](attachment://abc123)' })).status).toBe(201); // 只有图片
+      const img = await seedReadyAttachment(ctx, qa.s.stu.id, qa.cid);
+      expect((await post({ title: '这是一个问题标题', body: `![图](attachment://${img})` })).status).toBe(201); // 只有图片
     });
 
     it('班级 / 标签必须属于本课：别的课的班级、不存在的标签 → 400 VALIDATION_ERROR', async () => {
@@ -129,7 +130,8 @@ describe('问答：问题的创建、详情、编辑、删除与列表', () => {
     it('代码里的外链图片 / 裸 <img> 豁免（只有代码豁免），代码外合法的 attachment:// 照常；公式里的外链不豁免', async () => {
       const post = (body: string) => api.post(`/courses/${qa.cid}/questions`, qa.tok.stu, { title: '这是一个问题标题', body });
       expect((await post('```html\n<img src="https://evil.example/a.png">\n```')).status).toBe(201);
-      expect((await post('行内 `![x](https://evil.example/a.png)` 与 ![ok](attachment://abc)')).status).toBe(201);
+      const img = await seedReadyAttachment(ctx, qa.s.stu.id, qa.cid);
+      expect((await post('行内 `![x](https://evil.example/a.png)` 与 ![ok](attachment://' + img + ')')).status).toBe(201);
       expect((await post('$a<b$ 与 $\\frac{1}{2}$ 与 $[a](b)$')).status).toBe(201);
       expect((await post('$$\n![x](https://evil.example/a.png)\n$$')).status).toBe(400);
       expect((await post('$\\texttt{![](http://x)}$')).status).toBe(400);

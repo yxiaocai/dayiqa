@@ -7,7 +7,7 @@ import type { PrismaService } from '../prisma/prisma.service';
  *   hot = (vote*3 + answer*2 + comment + view*0.05) / (age_hours + 2)^1.5，answer / comment 是「有效内容」计数。
  */
 export type ClassFilter = { kind: 'all' } | { kind: 'none' } | { kind: 'id'; id: string };
-export type ListSort = 'pinned_activity' | 'latest' | 'hot' | 'unsolved' | 'search';
+export type ListSort = 'pinned_activity' | 'latest' | 'hot' | 'unsolved' | 'search' | 'queue';
 
 export interface QuestionListSpec {
   viewerId: string;
@@ -58,7 +58,7 @@ export async function queryQuestionIds(
     // 匿名提问：学生只能按「自己」过滤到，不能靠 authorId 过滤探测他人的匿名提问
     conds.push(Prisma.sql`q.author_id = ${s.authorId}::uuid AND (NOT q.is_anonymous OR q.author_id = ${s.viewerId}::uuid OR q.course_id = ANY(${T}::uuid[]))`);
   }
-  if (s.sort === 'unsolved') {
+  if (s.sort === 'unsolved' || s.sort === 'queue') {
     conds.push(Prisma.sql`q.status = 'open'::question_status AND q.accepted_answer_id IS NULL AND q.hidden_at IS NULL`);
   }
   const where = Prisma.join(conds, ' AND ');
@@ -77,6 +77,9 @@ export async function queryQuestionIds(
       order = Prisma.sql`(q.title ILIKE ${like} ESCAPE '\\') DESC, q.created_at DESC, q.id`;
       break;
     }
+    case 'queue':
+      order = Prisma.sql`q.created_at ASC, q.id`;
+      break;
     default:
       order = Prisma.sql`q.created_at DESC, q.id`;
   }

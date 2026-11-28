@@ -10,6 +10,7 @@ import { hashPassword, verifyPassword } from '../common/utils/password';
 import { isUuid, normalizeEmail, sha256Hex } from '../common/utils/misc';
 import { IssuedSession, SessionMeta, TokenService } from './token.service';
 import { ChangePasswordDto, LoginDto, RegisterDto } from './dto/auth.dto';
+import { AttachmentsService } from '../uploads/attachments.service';
 import { UserView, toUserView } from './user-view';
 
 export interface SessionResult {
@@ -36,6 +37,7 @@ export class AuthService implements OnModuleInit {
     private readonly limits: RateLimitService,
     @Inject(APP_CONFIG) private readonly cfg: AppConfig,
     @Inject(CLOCK) private readonly clock: Clock,
+    private readonly attachments: AttachmentsService,
   ) {}
 
   async onModuleInit() {
@@ -49,9 +51,10 @@ export class AuthService implements OnModuleInit {
     });
   }
 
-  private toResult(user: User, s: IssuedSession, clientType: ClientType): SessionResult {
+  private async toResult(user: User, s: IssuedSession, clientType: ClientType): Promise<SessionResult> {
+    const view = toUserView(user);
     return {
-      user: toUserView(user),
+      user: { ...view, avatarUrl: await this.attachments.avatarUrlFor(view.avatarUrl) },
       accessToken: s.accessToken,
       expiresIn: s.expiresIn,
       refreshToken: s.refreshToken,

@@ -3,7 +3,9 @@ import type { Answer, Prisma, User } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AppException, Errors } from '../common/errors/app-exception';
 import { Paged } from '../common/interceptors/response.interceptor';
+import { scanMarkdownImages } from '../common/utils/markdown-images';
 import { isUuid } from '../common/utils/misc';
+import { AttachmentsService } from '../uploads/attachments.service';
 import { CreateAnswerDto, ListAnswersQuery, UpdateAnswerDto } from './dto/qa.dto';
 import { closedQuestionError, statusAfterAcceptance } from './qa-choices';
 import { QCtx, QaCore, contentVisible } from './qa-core';
@@ -39,6 +41,7 @@ export class AnswersService {
     private readonly views: QaViews,
     private readonly prisma: PrismaService,
     private readonly notifier: QaNotifier,
+    private readonly attachments: AttachmentsService,
   ) {}
 
   // ------------------------------------------------------------------ 事务封装
@@ -133,9 +136,13 @@ export class AnswersService {
     const view = await this.core.inQuestionTx(user, questionId, { write: true }, async (c) => {
       c.assertActive(true);
       await this.core.rateLimitWrite(user.id);
-      this.core.checkMarkdown(dto.body, 'body', true);
+      const imageIds = this.core.checkMarkdown(dto.body, 'body', true);
       if (c.q.status === 'closed') throw closedQuestionError();
       const a = await c.tx.answer.create({ data: { questionId, authorId: user.id, body: dto.body ?? '' } });
+      await this.attachments.bind(c.tx, {
+        courseId: c.q.courseId, uploaderId: user.id, target: { type: 'answer', id: a.id },
+        markdownIds: imageIds, extraIds: dto.attachmentIds,
+      });
       await c.tx.question.update({
         where: { id: questionId },
         data: { answerCount: { increment: 1 }, lastActivityAt: this.core.now() },
@@ -149,7 +156,9 @@ export class AnswersService {
   }
 
   async update(user: User, id: string, dto: UpdateAnswerDto) {
-    if (dto.body === undefined) throw Errors.validation([{ field: 'body', message: '没有可修改的字段' }]);
+    if (dto.body === undefined && dto.attachmentIds === undefined) {
+      throw Errors.validation([{ field: 'body', message: '没有可修改的字段' }]);
+    }
     return this.inAnswerTx(user, id, { write: true }, async (c) => {
       if (c.a.authorId !== user.id) throw Errors.forbidden('只有回答作者本人可以修改回答');
       c.assertActive();
@@ -157,8 +166,16 @@ export class AnswersService {
         throw new AppException(403, 'ANSWER_LOCKED', '回答已被采纳，不能修改；请先取消采纳');
       }
       await this.core.rateLimitWrite(user.id);
-      this.core.checkMarkdown(dto.body, 'body', true);
-      if (dto.body !== c.a.body) await c.tx.answer.update({ where: { id: id }, data: { body: dto.body } });
+      const imageIds = dto.body !== undefined
+        ? this.core.checkMarkdown(dto.body, 'body', true)
+        : scanMarkdownImages(c.a.body ?? '').attachmentIds;
+      if (dto.body !== undefined && dto.body !== c.a.body) {
+        await c.tx.answer.update({ where: { id: id }, data: { body: dto.body } });
+      }
+      await this.attachments.bind(c.tx, {
+        courseId: c.q.courseId, uploaderId: user.id, target: { type: 'answer', id },
+        markdownIds: imageIds, extraIds: dto.attachmentIds,
+      });
       return this.views.answerView(c.tx, id, { user, isTeacher: c.isTeacher });
     });
   }

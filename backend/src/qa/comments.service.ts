@@ -3,7 +3,9 @@ import type { Answer, Comment, Prisma, User } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { Errors } from '../common/errors/app-exception';
 import { Paged } from '../common/interceptors/response.interceptor';
+import { scanMarkdownImages } from '../common/utils/markdown-images';
 import { isUuid } from '../common/utils/misc';
+import { AttachmentsService } from '../uploads/attachments.service';
 import { CreateCommentDto, IncludeDeletedQuery, UpdateCommentDto } from './dto/qa.dto';
 import { closedQuestionError } from './qa-choices';
 import { QCtx, QaCore, contentVisible } from './qa-core';
@@ -36,6 +38,7 @@ export class CommentsService {
     private readonly views: QaViews,
     private readonly prisma: PrismaService,
     private readonly notifier: QaNotifier,
+    private readonly attachments: AttachmentsService,
   ) {}
 
   // ------------------------------------------------------------------ 事务封装
@@ -156,7 +159,7 @@ export class CommentsService {
       }
       c.assertActive(true);
       await this.core.rateLimitWrite(user.id);
-      this.core.checkMarkdown(dto.body, 'body', true);
+      const imageIds = this.core.checkMarkdown(dto.body, 'body', true);
       if (c.q.status === 'closed') throw closedQuestionError();
       if (dto.parentId) {
         const p = await c.tx.comment.findUnique({ where: { id: dto.parentId } });
@@ -170,6 +173,10 @@ export class CommentsService {
           authorId: user.id, body: dto.body, parentId: dto.parentId ?? null,
           ...(answerId ? { answerId } : { questionId }),
         },
+      });
+      await this.attachments.bind(c.tx, {
+        courseId: c.q.courseId, uploaderId: user.id, target: { type: 'comment', id: cm.id },
+        markdownIds: imageIds, extraIds: dto.attachmentIds,
       });
       // 新追问自身有效：回答下的追问增加回答计数，回答有效时再增加问题计数；直属追问只增加问题计数
       if (answer) {
@@ -200,8 +207,12 @@ export class CommentsService {
       if (c.cm.authorId !== user.id) throw Errors.forbidden('只有追问作者本人可以修改追问');
       c.assertActive();
       await this.core.rateLimitWrite(user.id);
-      this.core.checkMarkdown(dto.body, 'body', true);
+      const imageIds = this.core.checkMarkdown(dto.body, 'body', true);
       if (dto.body !== c.cm.body) await c.tx.comment.update({ where: { id }, data: { body: dto.body } });
+      await this.attachments.bind(c.tx, {
+        courseId: c.q.courseId, uploaderId: user.id, target: { type: 'comment', id },
+        markdownIds: imageIds, extraIds: dto.attachmentIds,
+      });
       return this.views.commentView(c.tx, id, { user, isTeacher: c.isTeacher });
     });
   }

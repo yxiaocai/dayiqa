@@ -62,6 +62,7 @@
     "@embedded-postgres/linux-x64@17.11.0-beta.19": true,
     "@prisma/client@6.19.3": true,
     "@prisma/engines@6.19.3": true,
-    "prisma@6.19.3": true
+    "prisma@6.19.3": true,
+    "@embedded-postgres/darwin-arm64@17.11.0-beta.19": true
   }
 }

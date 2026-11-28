@@ -1,5 +1,5 @@
 import { TestCtx, createTestApp, resetDb } from './helpers';
-import { Api } from './course-helpers';
+import { Api, seedReadyAttachment } from './course-helpers';
 import { Qa, qaScene, codeOf, NIL } from './qa-helpers';
 
 /** 真实 HTTP + PostgreSQL，不以手动冒烟代替验收；三类内容共用同一套权限 / 状态断言。 */
@@ -114,7 +114,8 @@ describe.each(['answer', 'question-comment', 'answer-comment'] as const)('问答
       expect(codeOf(r)).toEqual([400, 'EXTERNAL_IMAGE_NOT_ALLOWED']); expect(r.body.error.details[0]).toMatchObject({ field: 'body', reason });
       expect(codeOf(await api.patch(itemPath, qa.tok.stu2, { body }))).toEqual([400, 'EXTERNAL_IMAGE_NOT_ALLOWED']);
     }
-    for (const body of ['`![x](https://evil.example/a)`', '$a<b$', '$\\frac{1}{2}$', '![x](attachment://abc)']) expect((await api.post(createPath, qa.tok.stu2, { body })).status).toBe(201);
+    const img = await seedReadyAttachment(ctx, qa.s.stu2.id, qa.cid);
+    for (const body of ['`![x](https://evil.example/a)`', '$a<b$', '$\\frac{1}{2}$', `![x](attachment://${img})`]) expect((await api.post(createPath, qa.tok.stu2, { body })).status).toBe(201);
     expect((await api.post(createPath, qa.tok.stu2, { body: ' ' })).status).toBe(400);
     expect((await api.post(createPath, qa.tok.stu2, { body: 'x'.repeat(kind === 'answer' ? 10001 : 2001) })).status).toBe(400);
     expect((await api.patch(`/${kind === 'answer' ? 'answers' : 'comments'}/${NIL}`, qa.tok.stu2, { body: 'x' })).status).toBe(404);

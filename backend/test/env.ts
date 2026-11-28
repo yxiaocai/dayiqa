@@ -22,3 +22,6 @@ process.env.REGISTER_MAX_PER_HOUR = '20'
 process.env.REFRESH_GRACE_SECONDS = '10';
 // 问答 e2e 会用同一用户连续创建大量内容，默认调高；限流专项测试自己改回小值
 process.env.QA_WRITE_MAX_PER_MINUTE = '1000';
+process.env.UPLOAD_DIR =
+  process.env.UPLOAD_DIR || require('path').join(require('os').tmpdir(), `dayiqa-uploads-${process.pid}`);
+process.env.UPLOAD_MAX_PER_MINUTE = '1000';

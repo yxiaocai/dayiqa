@@ -169,7 +169,7 @@
 5. **后台路径补入第 16 节**：`DELETE /admin/courses/:id`（仅管理员，软删，`204`）、`DELETE /admin/courses/:id/teachers/:userId`（仅管理员，`204`；目标是负责人 `409 INVALID_STATE`，须先转让）。
 6. **补明错误码**：负责人被移除、退出或经 teachers 接口被移除 `409 INVALID_STATE`；转让目标不是本课共同授课老师 `409 INVALID_STATE`，目标不存在或不是全局老师 `404 USER_NOT_FOUND`；班级不存在或不属于本课 `400 VALIDATION_ERROR`；班级重名 `409 CONFLICT`；调班目标是老师 `409 INVALID_STATE`。见第 5.4、5.5、5.6 节。
 7. **长度与字段**：课程描述上限 10000 字、学期上限 32 字，超出 `400 VALIDATION_ERROR`；课程详情人数字段 `studentCount`（在籍学生数）与 `memberCount`（在籍学生 + 老师）。见第 5.2 节。
-8. **`attachment://` 归属校验**待附件模块；此前只校验协议。见第 6.5 节。
+8. **`attachment://` 归属校验**已随附件模块实现（存在、未删除、`ready` 或已挂在本条内容上、上传者是当前用户、课程一致），失败一律 `400 ATTACHMENT_INVALID`。见第 6.5 节。
 9. **外链图片校验豁免代码**：围栏代码块与行内代码内的内容不参与外链图片、`data:` 图片与裸 `<img>` 校验，适用于所有 Markdown 字段；代码外仍整单拒绝。见第 6.5 节。
 10. 登录冷却写全为 `429 RATE_LIMITED`（第 3.2 节、v1.0.5 变更记录第 4 条同）。
 
@@ -183,8 +183,8 @@
 2. 第 16 节指本文的「管理后台」，不是 PRD 规则表。
 3. 规则表第 11 节与文末接口表中「外链图片整单拒绝」改为「代码外（含公式内）的外链图片整单拒绝，只有代码内豁免」（公式豁免已由本记录第 11 项撤销）。
 4. **归档 `409 INVALID_STATE` 适用的接口路径**逐条写入第 5.7 节（问答类路径标注「随问答模块实现」）。
-5. **`400 ATTACHMENT_INVALID`**：`attachment://` 归属校验失败（附件不存在、不是本人上传、属于其他课程、已删除）一律此码，不区分原因，整单拒绝；写入错误码总表与第 6.5 节，**随附件模块上线，当前后端未实现**，此前只校验协议。
-6. **回答、追问的前台隐藏 / 取消隐藏 / 恢复**：`POST /answers/:id/hide|unhide|restore`、`POST /comments/:id/hide|unhide|restore`。权限本课负责人或共同授课老师（非成员 `404`、本课学生 `403`），成功 `200`，归档 `409 INVALID_STATE`，隐藏已采纳回答自动取消采纳，重复操作幂等 `200`。见第 7.2、8.1 节；**随问答模块实现，当前后端未实现**。
+5. **`400 ATTACHMENT_INVALID`**：`attachment://` 归属校验失败（附件不存在、不是本人上传、属于其他课程、已删除）一律此码，不区分原因，整单拒绝；写入错误码总表与第 6.5 节，**附件模块已实现**。
+6. **回答、追问的前台隐藏 / 取消隐藏 / 恢复**：`POST /answers/:id/hide|unhide|restore`、`POST /comments/:id/hide|unhide|restore`。权限本课负责人或共同授课老师（非成员 `404`、本课学生 `403`），成功 `200`，归档 `409 INVALID_STATE`，隐藏已采纳回答自动取消采纳，重复操作幂等 `200`。见第 7.2、8.1 节；**问答模块已实现**。
 7. **公式豁免已撤销（见本记录第 11 项）**：v1.0.7 初版曾规定 `$…$`、`$$…$$` 与代码一样豁免，后被本记录第 11 项撤销，只有代码豁免。
 8. **回答 / 追问 hide / unhide / restore 的补充**：未登录 `401`，未任教的管理员 `404`；已采纳回答被隐藏或软删后自动取消采纳，**恢复后保持未采纳**；问题的 `answerCount`、`commentCount`（含热度分）只统计未隐藏且未软删的内容，所有查看者数字相同，隐藏 / 软删减一、取消隐藏 / 恢复加一，重复操作不重复计数。见第 7.2、8.1、6 节。
 9. **问答模块前的 5 点裁定**：① 老师调用 `DELETE /answers/:id`、`DELETE /comments/:id` 就是软删（第 7、8 节）；② 隐藏与软删是两个独立状态：前台 `unhide` 只清隐藏、`restore` 只清软删，后台 `/admin/*/restore` 一次清除两者（第 7.2、8.1、16 节）；③ 对不处于对应状态的内容操作（已软删再 `hide`、未软删 `restore`、未隐藏 `unhide`）一律幂等 `200`，只设置或清除自己的那个状态，计数不重复变动（第 7.2）；**此条只适用于回答和追问，问题已软删时 `hide` / `unhide` 为 `404`，见本记录第 16 项**；④ 问题 `commentCount` = 问题下直属追问 + 回答下追问，只计「追问自身及所属回答都未隐藏、未软删」的，回答被隐藏 / 软删 / 恢复时同步调整，回答自身的 `commentCount` 只计其下追问（第 7.2、8.1、6 节）；⑤ 问题被隐藏后，只有作者与本课老师能看到并继续回答、追问、点赞、采纳，其他学生 `404`；问题被软删后，前台除本课老师恢复外任何写操作一律 `404`（第 6.3、6.4 节）。
@@ -262,7 +262,7 @@
 | 400 | `VALIDATION_ERROR` | 参数不合法或超过硬限制。 |
 | 400 | `INVALID_STATE` | 空关键词搜索等输入状态错误；不用于采纳隐藏或软删回答（见409行及§10）。 |
 | 400 | `INVITE_CODE_INVALID` | 邀请码加入失败：码不存在、已重置作废、已过期、课程为草稿 / 已归档 / 已删除、格式不对，一律此码，文案「邀请码无效或已过期」，不区分原因；计入加入失败限流（第 1.4 节，15 分钟内第 6 次失败起 `429 RATE_LIMITED`）。被移除学生仍为 `403 MEMBER_REMOVED`，已在籍仍为 `409 ALREADY_MEMBER`。（PRD v1.0.6） |
-| 400 | `ATTACHMENT_INVALID` | `attachment://` 引用的归属校验失败（附件不存在、不是本人上传、属于其他课程、已删除，或**附件不是 `complete` / `ready` 状态**——即上传尚未完成；库内完成上传后为 `ready`，已挂到本条内容的 `attached` 亦可），一律此码、不区分原因（防探测），整单拒绝。**随附件模块上线，当前后端未实现**，此前只校验协议（第 6.5 节）。（规则第 5、12 条） |
+| 400 | `ATTACHMENT_INVALID` | `attachment://` 引用的归属校验失败（附件不存在、不是本人上传、属于其他课程、已删除，或**附件不是 `complete` / `ready` 状态**——即上传尚未完成；库内完成上传后为 `ready`，已挂到本条内容的 `attached` 亦可），一律此码、不区分原因（防探测），整单拒绝。见第 6.5 节。（规则第 5、12 条） |
 | 401 | `UNAUTHORIZED` | 未登录，或 access token 无效、过期。 |
 | 401 | `INVALID_CREDENTIALS` | 对外文案统一为「账号或密码错误」。 |
 | 401 | `INVALID_REFRESH_TOKEN` | refresh 无效、过期、已吊销，或跨模式使用；也用于宽限（10 秒）外再次使用已旋转的 refresh（复用，同时吊销该用户全部会话，不单独暴露「检测到复用」）。 |
@@ -885,7 +885,7 @@ hot_score = (voteCount * 3 + answerCount * 2 + commentCount + viewCount * 0.05)
   正常公式（如 `$a<b$`、`$\frac{1}{2}$`、`$[a](b)$`）、货币写法（`$5`）不受影响；公式里的 `![ok](attachment://id)` 与正文一样允许（协议合法就放行，归属与状态按附件模块规则校验；规则第 13 条）。**前端 KaTeX 必须 `trust: false`**（禁用 `\includegraphics`、`\href`、`\url` 等命令）；公式解析失败时只能按纯文本显示公式源码，不得回退成 Markdown 渲染。
 - **「代码」「公式」的判定口径**：以 CommonMark + GFM + remark-math 的解析结果为准，后端校验与前端渲染**必须使用同一套解析语义**，避免一边当代码、一边当正文。后端实现：`unified 11.0.5` + `remark-parse 11.0.0`（micromark 4.0.3）+ `remark-gfm 4.0.1`（micromark-extension-gfm 3.0.0）+ `remark-math 6.0.0`（micromark-extension-math 3.1.0，默认 `singleDollarTextMath = true`），均为精确版本、默认配置，与前端同版本。解析成 mdast 后遍历，跳过 `code`、`inlineCode`，`math`、`inlineMath` 按上面三条处理，其余节点里拒绝 `image`（地址不是 `attachment://<id>`）、`imageReference`、被禁标签的 `html`（及畸形的 `<img` 文本）。**未定义的引用式图片**（`![a][nope]`、`![ref][]`、`![ref]` 没有对应定义）CommonMark 会解析成普通文字，所以另对**源码**再扫一遍（与前端同口径，第 14 条）：先把解析出的 `code` / `inlineCode`（不在公式内的代码）所占的源码范围置空，再对剩下的源码跑 `/!\[[^\]]*\](?!\(\s*attachment:\/\/)/`，命中即拒；`!` 前连续反斜杠为**奇数**个时 `\![…]` 是转义的字面文字、不算图片，**偶数**个（如 `\\![a][nope]`）反斜杠自己被转义、`![…]` 仍是图片写法，拒。因此 `\![a][ref]` 且 `ref` 有定义时 `!` 是字面字符、`[a][ref]` 是链接引用，放行。取舍（宁严勿松）：文字里恰好出现的 `x![0]`、不完整的 `![x](https://…`（无右括号）也会被拒，需要字面写时请放进行内代码或围栏代码。升级这些库须与前端同步，并用前后端共用样例 `shared/markdown-image-cases.json` 对跑。
 - **KaTeX 版本（公式渲染，仅前端；已解决，规则第 15 条第 7 款）**：后端不渲染公式，也不调用 KaTeX，**不锁定 KaTeX 版本**（`katex 0.16.47` 只是后端 `micromark-extension-math` 的传递依赖，仅为满足其依赖声明；产品经理已同意）。前端已把 `katex` 锁定为 `0.19.1`（`package.json` 加了 `overrides`，依赖树里只保留这一份，`rehype-katex` 不再嵌套第二份）。**实际渲染用的是 katex 0.19.1，由 `rehype-katex 7.0.1` 调用**，选项为 `trust: false`、`throwOnError: false`、`strict: 'ignore'`、`maxSize: 50`、`maxExpand: 1000`、`output: 'htmlAndMathml'`。`trust: false`（禁用 `\includegraphics` / `\href` / `\url` 等命令）的前提不变。
-- **`attachment://` 引用的归属校验（随附件模块上线，当前未实现）**：被引用的 `attachmentId` 必须存在、未删除、状态为 `complete` 或 `ready`（即已完成上传，库内为 `ready`；已挂到本条内容的 `attached` 亦可）、属于**当前用户**（上传者）、且 `course_id` 与当前内容的课程相同。不满足任一条，一律 **`400 ATTACHMENT_INVALID`**，不区分原因（防探测），整单拒绝（规则第 5、12 条）。创建/编辑时一并提交的 `attachmentIds` 遵守同一规则。**在附件模块完成前，后端只校验协议（只允许 `attachment://` 引用）、不校验归属**，相关用例标记为「待附件模块」，不判失败。
+- **`attachment://` 引用的归属校验**：被引用的 `attachmentId` 必须存在、未删除、状态为 `ready`（已完成上传；已挂到本条内容的 `attached` 亦可）、属于**当前用户**（上传者）、且 `course_id` 与当前内容的课程相同。不满足任一条，一律 **`400 ATTACHMENT_INVALID`**，不区分原因（防探测），整单拒绝（规则第 5、12 条）。创建/编辑时一并提交的 `attachmentIds` 与正文引用取并集，同一规则。新建课程时还没有课程 id，描述里不能出现 `attachment://`，须先创建再 `PATCH`。上传流程见第 13 节。
 - **普通文字链接保留**：`[文字](url)` 仅允许 `http:` / `https:` 协议；`javascript:`、`data:` 等危险协议拒绝或剥离（见权限文档 XSS 节）。前端渲染文字链接时加 `target="_blank"` 与 `rel="noopener nofollow"`。
 
 ---
@@ -1085,7 +1085,7 @@ P0 类型：`new_answer`（被回答）、`new_comment`（被追问）、`answer
 
 服务端对对象存储做 **`HEAD`**（或等价元数据读取）：对象必须存在，大小与 MIME 须与申请时一致，否则拒绝并保持非 `ready`。通过后状态改为 `ready`。响应 `200`：附件对象（可含用于预览的短时 `url` 与 `expiresAt`；写入 Markdown 仍用 `attachment://<id>`）。
 
-未 `complete` 的 `pending` 记录在 24 小时后由定时任务清理（删库记录与对象）。
+未 `complete` 的 `pending` 记录超过 24 小时后，在下一次 `presign` 时清理（状态改为 `aborted` 并删除对象）。
 
 ### 13.3 刷新签名 URL
 
@@ -1111,7 +1111,7 @@ P0 类型：`new_answer`（被回答）、`new_comment`（被追问）、`answer
 
 `DELETE /uploads/:attachmentId`　权限：上传者或本课程老师　软删并计划删除对象。响应 `204`。
 
-单篇最多 9 张：在 `complete` 之后、绑定到内容时计数（`ready` 未绑定的也计入该用户该课程的待使用配额，避免绕过）。超限 `VALIDATION_ERROR`。
+单篇最多 9 张：绑定到内容时，正文里的 `attachment://` 与 `attachmentIds` 取并集，超过 9 张 `400 VALIDATION_ERROR`。尚未绑定的 `ready` 图片不计入这一篇的张数。
 
 ---
 

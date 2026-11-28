@@ -30,9 +30,9 @@ import { AppException } from '../errors/app-exception';
  *    jest 里用 jest.config.js 的 transformIgnorePatterns 把它们交给 ts-jest 转成 CJS；
  *  - 普通文字链接 `[文字](url)` 不在本工具范围（协议白名单见 api.md 6.5，由渲染 / 链接校验负责）。
  *
- * TODO（附件模块完成后，PRD v1.0.7 第 5 条）：`attachment://<id>` 引用的归属校验——附件存在、未删除、状态为 complete 或 ready、
- * 上传者是当前用户、`course_id` 与内容所属课程一致；任一不满足一律 `400 ATTACHMENT_INVALID`，不区分原因，整单拒绝。
- * 本工具只返回解析出的 attachmentIds，供附件模块接手，这里不伪造归属校验，也尚未定义该错误码。
+ * 归属校验不在这里做。保存时由 `AttachmentsService.bind` 检查：附件存在、未删除、状态为 ready
+ * （或已经挂在本条内容上）、上传者是当前用户、课程一致；任一不满足一律 `400 ATTACHMENT_INVALID`，不区分原因。
+ * 本工具只返回解析出的 attachmentIds。
  */
 export const EXTERNAL_IMAGE_MESSAGE = '不可使用外链图片，请先上传后再用 attachment:// 引用';
 /** 因「引用式 / 快捷式写法」被拒时的文案（PRD v1.0.7 第 14 条；错误码仍是 EXTERNAL_IMAGE_NOT_ALLOWED，另带 details[0].reason = IMAGE_REFERENCE） */

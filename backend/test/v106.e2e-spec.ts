@@ -1,5 +1,5 @@
 import { TestCtx, createTestApp, makeUser, nextIp, resetDb } from './helpers';
-import { Api, addMember, insertCourse, randomCode, scene, tokenOf } from './course-helpers';
+import { Api, addMember, insertCourse, randomCode, scene, seedReadyAttachment, tokenOf } from './course-helpers';
 
 /**
  * PRD v1.0.6 的逐项验收：无效邀请码 400 INVITE_CODE_INVALID 与限流、归档放行 / 409 清单、
@@ -262,7 +262,6 @@ describe('PRD v1.0.6 验收', () => {
       ['缩进代码块', '示例：\n\n    ' + HTML + '\n'],
       ['行内代码', '用 `' + HTML + '` 写图片'],
       ['双反引号行内代码', '用 ``a ` ' + IMG + '`` 写图片'],
-      ['代码里外链 + 代码外合法 attachment', '![ok](attachment://abc1)\n```\n' + IMG + '\n```'],
     ];
     const badDescriptions: Array<[string, string]> = [
       ['围栏之后的外链图片', '```\nx\n```\n' + IMG],
@@ -277,6 +276,22 @@ describe('PRD v1.0.6 验收', () => {
       const r = await api.post('/courses', tok, { name: '编程入门', description });
       expect(r.status).toBe(201);
       expect(r.body.data.description).toBe(description);
+    });
+
+    it('代码外的 attachment:// 不能在创建时引用（还没有课程 id）；建好后 PATCH 原样保存，代码里的外链仍豁免', async () => {
+      const t = await makeUser(ctx, { email: 't@example.com', role: 'teacher' });
+      const tok = await tokenOf(ctx, t.email);
+      const dangling = '![ok](attachment://abc1)\n```\n' + IMG + '\n```';
+      const denied = await api.post('/courses', tok, { name: '编程入门', description: dangling });
+      expect([denied.status, denied.body.error.code]).toEqual([400, 'ATTACHMENT_INVALID']);
+      expect(await ctx.prisma.course.count()).toBe(0);
+      const created = await api.post('/courses', tok, { name: '编程入门', description: '先建课' });
+      expect(created.status).toBe(201);
+      const id = await seedReadyAttachment(ctx, t.id, created.body.data.id);
+      const description = `![ok](attachment://${id})\n\`\`\`\n${IMG}\n\`\`\``;
+      const patched = await api.patch(`/courses/${created.body.data.id}`, tok, { description });
+      expect(patched.status).toBe(200);
+      expect(patched.body.data.description).toBe(description);
     });
 
     it.each(badDescriptions)('POST /courses 整单拒绝 400 EXTERNAL_IMAGE_NOT_ALLOWED：%s', async (_n, description) => {

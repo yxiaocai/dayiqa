@@ -13,8 +13,10 @@ NestJS + TypeScript + Prisma + PostgreSQL。接口前缀 `/api/v1`，统一响�
   成员（列表 / 移除 / 退出 / 恢复 / 调班）、班级 CRUD、共同授课老师与负责人转让、管理后台课程接口。
 - **PRD v1.0.6 / v1.0.7**（已落地代码 + e2e + 文档）：无效邀请码 `400 INVITE_CODE_INVALID`（第 6 次失败 `429`）；外链图片校验改用 unified 11.0.5 + remark-parse 11.0.0
   + remark-gfm 4.0.1 + remark-math 6.0.0（与前端同版本）解析 mdast，只豁免代码（公式内同样校验，v1.0.7 第 11 条）；归档放行 / 409 清单、后台两个 DELETE 等已核对并补测。
-  问答 hide / unhide / restore、计数与权限已实现并有正式 e2e；附件归属校验仍随附件模块交付。
-- **问答、通知、搜索**：已实现并通过下述正式 HTTP e2e；包含规则15.8/15.9与最终采纳可见性/通知entityId增量。上传模块不在本轮范围。
+  问答 hide / unhide / restore、计数与权限已实现并有正式 e2e；附件归属校验已随上传模块实现。
+- **问答、通知、搜索、上传**：已实现并通过下述正式 HTTP e2e；包含规则15.8/15.9与最终采纳可见性/通知entityId增量。
+  上传走本地磁盘，PUT/GET 用 HMAC 签名（`POST /uploads/presign`、`POST /uploads/:id/complete`、`GET /attachments/:id/url`、`DELETE /uploads/:id`）。
+  另有 `PATCH /users/me`、`GET /users/:id`、`GET /teacher/queue`、`GET /admin/question-queue`、`GET /admin/stats`；`GET /teacher/stats` 对老师返回 501。
 
 ## 环境要求
 

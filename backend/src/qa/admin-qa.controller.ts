@@ -2,7 +2,7 @@ import { Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { AuthContext, CurrentAuth, Roles } from '../auth/decorators/auth.decorators';
 import { AnswersService } from './answers.service';
 import { CommentsService } from './comments.service';
-import { AdminListQuestionsQuery, AdminSearchQuery } from './dto/qa.dto';
+import { AdminListQuestionsQuery, AdminSearchQuery, TeacherQueueQuery } from './dto/qa.dto';
 import { QuestionsService } from './questions.service';
 
 /** 管理后台问答接口（api.md 第 16 节）。仅全局 admin：未登录 401，其他已登录用户 404 */
@@ -23,6 +23,11 @@ export class AdminQaController {
   @Get('search')
   search(@Query() q: AdminSearchQuery, @CurrentAuth() auth: AuthContext) {
     return this.questions.adminSearch(auth.user, q);
+  }
+
+  @Get('question-queue')
+  queue(@Query() q: TeacherQueueQuery, @CurrentAuth() auth: AuthContext) {
+    return this.questions.adminQueue(auth.user, q);
   }
 
   @Post('questions/:id/restore')

@@ -59,7 +59,7 @@ export class CreateQuestionDto {
   @IsUUID(undefined, { each: true, message: 'tagIds 里必须是标签 id' })
   tagIds?: string[];
 
-  /** TODO（附件模块）：接收但暂不处理 */
+  /** 与正文里的 attachment:// 取并集，最多 9 张，归属由附件模块校验 */
   @IsOptional() @IsArray() @ArrayMaxSize(MAX_ATTACHMENTS, { message: '单篇最多 9 张图片' })
   @IsUUID(undefined, { each: true, message: 'attachmentIds 里必须是附件 id' })
   attachmentIds?: string[];
@@ -198,6 +198,15 @@ export class SearchQuery extends PageQuery {
 
   @IsOptional() @IsUUID(undefined, { message: 'tag 必须是标签 id' })
   tag?: string;
+}
+
+/** GET /teacher/queue 与 GET /admin/question-queue */
+export class TeacherQueueQuery extends PageQuery {
+  @IsOptional() @IsUUID(undefined, { message: 'courseId 必须是课程 id' })
+  courseId?: string;
+
+  @IsOptional() @IsString() @MaxLength(64)
+  classId?: string;
 }
 
 export class AdminSearchQuery extends SearchQuery {

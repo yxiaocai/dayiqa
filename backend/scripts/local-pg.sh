@@ -5,9 +5,28 @@
 # 创建角色 qa/qa 以及数据库 qa_site、qa_site_test。仅限本地开发，勿用于生产。
 set -euo pipefail
 cd "$(dirname "$0")/.."
-BIN="$(pwd)/node_modules/@embedded-postgres/linux-x64/native/bin"
+os=$(uname -s | tr '[:upper:]' '[:lower:]')
+arch=$(uname -m)
+case "$arch" in
+  x86_64) arch=x64 ;;
+  aarch64|arm64) arch=arm64 ;;
+esac
+case "$os" in
+  linux|darwin) ;;
+  *) echo "不支持的系统：$os $arch" >&2; exit 1 ;;
+esac
+BIN="$(pwd)/node_modules/@embedded-postgres/${os}-${arch}/native/bin"
+if [ ! -x "$BIN/initdb" ]; then
+  echo "找不到 $BIN/initdb。请先 npm install，并允许 @embedded-postgres/${os}-${arch} 的安装脚本。" >&2
+  exit 1
+fi
 DATA="$(pwd)/.pgdata"
 PORT="${PGPORT:-5432}"
+# Linux 常见 C.UTF-8；macOS 往往没有这个名字，退回 C（编码仍是 UTF8）
+LOCALE=C.UTF-8
+if ! locale -a 2>/dev/null | grep -qi '^c\.utf-\?8$'; then
+  LOCALE=C
+fi
 
 case "${1:-}" in
   start)
@@ -19,7 +38,7 @@ case "${1:-}" in
     if [ ! -d "$DATA" ]; then
       echo "初始化数据目录 $DATA"
       pwfile=$(mktemp); echo "qa" > "$pwfile"
-      "$BIN/initdb" -D "$DATA" -U qa --pwfile="$pwfile" --auth=scram-sha-256 -E UTF8 --locale=C.UTF-8 >/dev/null
+      "$BIN/initdb" -D "$DATA" -U qa --pwfile="$pwfile" --auth=scram-sha-256 -E UTF8 --locale="$LOCALE" >/dev/null
       rm -f "$pwfile"
     fi
     if "$BIN/pg_ctl" -D "$DATA" status >/dev/null 2>&1; then
@@ -30,13 +49,36 @@ case "${1:-}" in
       echo "PostgreSQL 已启动，端口 $PORT"
     fi
     export PGPASSWORD=qa
-    PSQL="psql -h 127.0.0.1 -p $PORT -U qa -d postgres -v ON_ERROR_STOP=1 -qAt"
-    for db in qa_site qa_site_test; do
-      if [ "$($PSQL -c "SELECT 1 FROM pg_database WHERE datname='$db'")" != "1" ]; then
-        $PSQL -c "CREATE DATABASE $db"
-        echo "已创建数据库 $db"
-      fi
-    done
+    # 部分平台的嵌入式包只带服务器二进制，没有 psql；这时用项目依赖里的 node-pg 建库。
+    if [ -x "$BIN/psql" ]; then
+      psqlq() { "$BIN/psql" -h 127.0.0.1 -p "$PORT" -U qa -d postgres -v ON_ERROR_STOP=1 -qAt "$@"; }
+      for db in qa_site qa_site_test; do
+        if [ "$(psqlq -c "SELECT 1 FROM pg_database WHERE datname='$db'")" != "1" ]; then
+          psqlq -c "CREATE DATABASE $db"
+          echo "已创建数据库 $db"
+        fi
+      done
+    else
+      PGPORT="$PORT" node -e '
+        const { Client } = require("pg");
+        const names = ["qa_site", "qa_site_test"];
+        (async () => {
+          const c = new Client({
+            host: "127.0.0.1", port: Number(process.env.PGPORT),
+            user: "qa", password: "qa", database: "postgres",
+          });
+          await c.connect();
+          for (const name of names) {
+            const r = await c.query("SELECT 1 FROM pg_database WHERE datname = $1", [name]);
+            if (r.rowCount === 0) {
+              await c.query("CREATE DATABASE " + name);
+              console.log("已创建数据库 " + name);
+            }
+          }
+          await c.end();
+        })().catch((e) => { console.error(e); process.exit(1); });
+      '
+    fi
     ;;
   stop)
     "$BIN/pg_ctl" -D "$DATA" -m fast stop || true
