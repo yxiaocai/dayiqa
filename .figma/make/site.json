@@ -1,0 +1,10 @@
+{
+  "description": "The application’s purpose and audience aren’t specified; the request only describes setup and deployment checks.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
