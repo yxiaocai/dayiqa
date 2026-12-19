@@ -40,6 +40,7 @@ import { DetailPageSkeleton } from "@/components/Skeleton";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { ArchivedNotice, DraftNotice } from "@/components/ArchivedNotice";
 import {
+  CheckCircleIcon,
   ChevronLeftIcon,
   EyeIcon,
   EyeOffIcon,
@@ -165,14 +166,14 @@ export function QuestionDetailPage() {
     return (
       <div className="mx-auto max-w-md px-4 py-16 text-center">
         <div className="qa-card p-8">
-          <h1 className="text-xl font-semibold text-slate-900">未找到该问题</h1>
+          <h1 className="ui-page-title">未找到该问题</h1>
           <p className="mt-2 text-sm text-slate-500">{error ?? "问题不存在，或你没有查看权限。"}</p>
           <div className="mt-6 flex justify-center">
             <Link
               href="/"
-              className="inline-flex h-11 items-center gap-1 rounded-xl bg-indigo-600 px-5 text-sm font-medium text-white hover:bg-indigo-700"
+              className="ui-btn ui-btn-primary"
             >
-              <ChevronLeftIcon size={16} />
+              <ChevronLeftIcon size={15} />
               返回列表
             </Link>
           </div>
@@ -195,6 +196,7 @@ export function QuestionDetailPage() {
   const canGovern = !archived && !deleted && teaching;
   const canDeleteQuestion = !readonly && !question.hasAcceptedAnswer && (canGovern || isAuthor);
   const stateHint = invalidStateMessage({ course, question });
+  const acceptedAnswer = answers.find((a) => a.isAccepted && !a.hiddenAt && !a.deletedAt);
 
   const run = async (fn: () => Promise<unknown>, successMsg?: string) => {
     setActionError(null);
@@ -219,45 +221,45 @@ export function QuestionDetailPage() {
     : undefined;
 
   return (
-    <div className="mx-auto w-full max-w-4xl min-w-0 px-4 py-5 sm:px-5 sm:py-6">
+    <div className="mx-auto w-full max-w-3xl min-w-0 px-4 pt-4 sm:px-6 sm:pt-6">
       <Link
         href="/"
-        className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-medium text-slate-500 transition-colors hover:bg-white hover:text-indigo-700"
+        className="-ml-2 inline-flex h-8 items-center gap-1 rounded-md px-2 text-[13px] text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
       >
         <ChevronLeftIcon size={15} />
-        返回问题列表
+        问题列表
       </Link>
 
       {/* 状态提示条 */}
-      <div className="mt-3 space-y-2.5">
+      <div className="mt-2 space-y-2 empty:hidden">
         {archived && <ArchivedNotice />}
         {draftCourse && !archived && <DraftNotice />}
         {closed && !archived && !draftCourse && !deleted && (
-          <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-100/80 px-3.5 py-2.5 text-sm text-slate-700">
-            <LockIcon size={15} className="shrink-0 text-slate-500" />
+          <div role="status" className="ui-notice">
+            <LockIcon size={15} className="mt-0.5 shrink-0 text-slate-500" />
             <span>{QUESTION_CLOSED_NOTICE}</span>
           </div>
         )}
         {question.status === "hidden" && !archived && !deleted && (isAuthor || teaching) && (
-          <div className="flex items-center gap-2 rounded-xl border border-rose-200/80 bg-rose-50/80 px-3.5 py-2.5 text-sm text-rose-800">
-            <EyeOffIcon size={15} className="shrink-0 text-rose-600" />
+          <div role="status" className="ui-notice ui-notice-danger">
+            <EyeOffIcon size={15} className="mt-0.5 shrink-0" />
             <span>当前问题已隐藏。请先取消隐藏，再关闭或重新打开问题。</span>
           </div>
         )}
         {deleted && (
           <div
-            className="flex flex-wrap items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3"
+            className="ui-notice ui-notice-danger flex-wrap items-center"
             data-testid="deleted-banner"
           >
-            <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-medium text-rose-700">
-              已删除
+            <TrashIcon size={15} className="shrink-0" />
+            <span>
+              <strong className="font-semibold">已删除</strong>：该问题已被删除，仅本课老师可见。
             </span>
-            <span className="text-sm text-rose-800">该问题已被删除，仅本课老师可见。</span>
             {teaching && (
               <button
                 type="button"
                 disabled={archived}
-                className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-lg border border-rose-300 bg-white px-3 text-xs font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-40"
+                className="ui-btn ui-btn-secondary ui-btn-sm ml-auto"
                 onClick={() => void run(() => restoreQuestion(question.id), "已恢复问题")}
               >
                 <RotateCcwIcon size={13} />
@@ -268,67 +270,55 @@ export function QuestionDetailPage() {
         )}
       </div>
 
-      {/* 主问题卡片 */}
-      <section className="qa-card mt-3 p-4 sm:p-6">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {question.pinnedAt && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-700 ring-1 ring-inset ring-amber-200/80">
-              <PinIcon size={11} />
-              置顶
-            </span>
-          )}
-          <StatusBadge status={question.status} accepted={question.hasAcceptedAnswer} />
-          {question.courseName && (
-            <span className="max-w-full truncate rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-              {question.courseName}
-              {question.className ? ` · ${question.className}` : " · 未分班"}
-            </span>
-          )}
-          {question.tags.map((tag) => (
-            <span
-              key={tag.id}
-              className="rounded-lg bg-indigo-50/80 px-2 py-0.5 text-xs font-medium text-indigo-700 ring-1 ring-inset ring-indigo-100"
-            >
-              #{tag.name}
-            </span>
-          ))}
-        </div>
-
+      {/* 问题 */}
+      <article className="qa-card mt-3 px-4 py-5 sm:px-7 sm:py-6" aria-labelledby="question-title">
         <h1
+          id="question-title"
           className={cn(
-            "mt-3 text-xl font-bold leading-snug tracking-tight break-words text-slate-900 sm:text-2xl",
+            "text-xl font-semibold leading-snug tracking-tight break-words text-slate-900 sm:text-[1.5rem]",
             deleted && "opacity-60",
           )}
         >
+          {question.pinnedAt && (
+            <>
+              <PinIcon size={16} className="mr-1.5 inline-block -translate-y-0.5 text-slate-400" />
+              <span className="sr-only">置顶：</span>
+            </>
+          )}
           {question.title}
         </h1>
 
-        <div className="mt-3 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-slate-500">
-          <Avatar name={name} src={question.author?.avatarUrl} anonymous={anonymous} size="sm" />
-          <span className="truncate font-medium text-slate-800">{name}</span>
-          {question.isAnonymous && (
-            <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700">
-              匿名
+        <div className="mt-2.5 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-slate-500">
+          <StatusBadge status={question.status} accepted={question.hasAcceptedAnswer} />
+          {question.courseName && (
+            <span className="min-w-0 truncate text-slate-600">
+              {question.courseName}
+              <span className="text-slate-400"> · {question.className ?? "未分班"}</span>
             </span>
           )}
-          {question.editedAt && (
-            <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-500">已编辑</span>
-          )}
-          <span title={formatDateTime(question.createdAt)} className="text-slate-400">
-            · {formatRelativeTime(question.createdAt)}
-          </span>
-          <span className="inline-flex items-center gap-1 text-slate-400">
+          {question.tags.map((tag) => (
+            <span key={tag.id}>#{tag.name}</span>
+          ))}
+        </div>
+
+        <div className="mt-3 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-[var(--divider)] pb-4 text-[13px] text-slate-500">
+          <Avatar name={name} src={question.author?.avatarUrl} anonymous={anonymous} size="sm" />
+          <span className="truncate font-medium text-slate-700">{name}</span>
+          {question.isAnonymous && <span className="text-amber-700">匿名提问</span>}
+          <span title={formatDateTime(question.createdAt)}>· {formatRelativeTime(question.createdAt)}</span>
+          {question.editedAt && <span>· 已编辑</span>}
+          <span className="inline-flex items-center gap-1">
             · <EyeIcon size={12} /> {question.viewCount} 次浏览
           </span>
         </div>
 
         {/* 操作按钮栏 */}
         {!readonly && (isAuthor || canGovern) && (
-          <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-3.5">
+          <div className="mt-3 flex flex-wrap gap-1.5" role="toolbar" aria-label="问题操作">
             {isAuthor && !closed && (
               <Link
                 href={`/q/${question.id}/edit`}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:border-indigo-200 hover:bg-indigo-50/50 hover:text-indigo-700"
+                className="ui-btn ui-btn-secondary ui-btn-sm"
               >
                 <PencilIcon size={13} />
                 编辑问题
@@ -338,7 +328,7 @@ export function QuestionDetailPage() {
               <>
                 <button
                   type="button"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                  className="ui-btn ui-btn-secondary ui-btn-sm"
                   onClick={() =>
                     void run(
                       () => pinQuestion(question.id, !question.pinnedAt),
@@ -351,7 +341,7 @@ export function QuestionDetailPage() {
                 </button>
                 <button
                   type="button"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                  className="ui-btn ui-btn-secondary ui-btn-sm"
                   onClick={() =>
                     void run(
                       () => hideQuestion(question.id, question.status !== "hidden"),
@@ -370,7 +360,7 @@ export function QuestionDetailPage() {
               (question.status === "open" || question.status === "answered" || question.status === "closed") && (
                 <button
                   type="button"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                  className="ui-btn ui-btn-secondary ui-btn-sm"
                   onClick={() =>
                     void run(
                       () =>
@@ -388,7 +378,7 @@ export function QuestionDetailPage() {
             {canDeleteQuestion && (
               <button
                 type="button"
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-rose-200 bg-white px-3 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-50"
+                className="ui-btn ui-btn-danger ui-btn-sm"
                 onClick={() => setConfirmDeleteQuestion(true)}
               >
                 <TrashIcon size={13} />
@@ -399,19 +389,19 @@ export function QuestionDetailPage() {
         )}
 
         {isAuthor && question.hasAcceptedAnswer && (
-          <p className="mt-2.5 text-xs text-slate-500">
+          <p className="mt-2 text-xs text-slate-500">
             问题已有采纳回答，仍可编辑标题与正文，但不能删除该问题或被采纳的回答。
           </p>
         )}
         {actionError && (
-          <p className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700 break-words">
+          <p role="alert" className="ui-notice ui-notice-danger mt-3 break-words">
             {actionError}
           </p>
         )}
 
         {/* 问题正文与点赞 */}
-        <div className="mt-5 flex min-w-0 items-start gap-3 sm:gap-4">
-          <div className="flex w-11 shrink-0 flex-col items-center gap-1">
+        <div className="mt-5 flex min-w-0 items-start gap-3 sm:gap-5">
+          <div className="flex w-9 shrink-0 flex-col items-center gap-1 pt-0.5">
             <button
               type="button"
               aria-label={question.voted ? "取消点赞问题" : "点赞问题"}
@@ -428,15 +418,17 @@ export function QuestionDetailPage() {
                 }
               }}
               className={cn(
-                "flex h-10 w-10 items-center justify-center rounded-xl border transition-all disabled:cursor-not-allowed disabled:opacity-45",
+                "flex h-9 w-9 items-center justify-center rounded-lg border transition-colors disabled:cursor-not-allowed disabled:opacity-45",
                 question.voted
-                  ? "border-indigo-300 bg-indigo-50 text-indigo-700 shadow-2xs"
-                  : "border-slate-200 bg-white text-slate-500 hover:border-indigo-200 hover:bg-indigo-50/40 hover:text-indigo-600",
+                  ? "border-indigo-200 bg-indigo-50 text-indigo-700"
+                  : "border-[var(--border)] bg-white text-slate-500 hover:border-slate-300 hover:text-slate-900",
               )}
             >
               <ThumbsUpIcon size={16} />
             </button>
-            <span className="text-xs font-semibold text-slate-700">{question.voteCount}</span>
+            <span className="text-xs font-medium tabular-nums text-slate-600" aria-label={`${question.voteCount} 个赞`}>
+              {question.voteCount}
+            </span>
           </div>
           <div className="min-w-0 flex-1">
             <MarkdownViewer content={question.body ?? ""} attachments={question.attachments} />
@@ -444,11 +436,11 @@ export function QuestionDetailPage() {
         </div>
 
         {/* 问题下的追问 */}
-        <div className="mt-6 border-t border-slate-100 pt-4">
-          <h2 className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-slate-800">
-            <MessageSquareIcon size={15} className="text-slate-400" />
-            问题追问
-            <span className="text-xs font-normal text-slate-400">({qComments.length})</span>
+        <div className="mt-6 border-t border-[var(--divider)] pt-4">
+          <h2 className="mb-2.5 flex items-center gap-1.5 text-[13px] font-semibold text-slate-700">
+            <MessageSquareIcon size={14} className="text-slate-400" />
+            追问
+            <span className="font-normal tabular-nums text-slate-400">{qComments.length}</span>
           </h2>
           <CommentThread
             comments={qComments}
@@ -485,43 +477,49 @@ export function QuestionDetailPage() {
             }
           />
         </div>
-      </section>
+      </article>
 
-      {/* 回答列表 */}
-      <section className="mt-7">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold tracking-tight text-slate-900">
-            {answers.length} 个回答
-          </h2>
+      {/* 回答 */}
+      <section className="mt-8" aria-labelledby="answers-title">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-[var(--border)] pb-2.5">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h2 id="answers-title" className="ui-section-title">
+              {answers.length} 个回答
+            </h2>
+            {acceptedAnswer && (
+              <a
+                href={`#answer-${acceptedAnswer.id}`}
+                className="inline-flex items-center gap-1 rounded-sm text-[13px] font-medium text-emerald-700 hover:underline"
+              >
+                <CheckCircleIcon size={13} />
+                查看采纳回答
+              </a>
+            )}
+            {!cannotCreate && user && (
+              <a href="#write-answer" className="rounded-sm text-[13px] text-slate-500 hover:text-indigo-700 hover:underline">
+                写回答
+              </a>
+            )}
+          </div>
           {answers.length > 1 && (
-            <div className="inline-flex rounded-xl bg-slate-200/60 p-0.5 text-xs">
+            <div className="ui-segment" role="group" aria-label="回答排序">
               <button
                 type="button"
+                aria-pressed={answerSort === "createdAt"}
                 onClick={() => {
                   setAnswerSort("createdAt");
                   void reload("createdAt");
                 }}
-                className={cn(
-                  "h-8 rounded-lg px-3 font-medium transition-colors",
-                  answerSort === "createdAt"
-                    ? "bg-white text-indigo-700 shadow-2xs"
-                    : "text-slate-600 hover:text-slate-900",
-                )}
               >
                 按时间
               </button>
               <button
                 type="button"
+                aria-pressed={answerSort === "voteCount"}
                 onClick={() => {
                   setAnswerSort("voteCount");
                   void reload("voteCount");
                 }}
-                className={cn(
-                  "h-8 rounded-lg px-3 font-medium transition-colors",
-                  answerSort === "voteCount"
-                    ? "bg-white text-indigo-700 shadow-2xs"
-                    : "text-slate-600 hover:text-slate-900",
-                )}
               >
                 按点赞
               </button>
@@ -529,9 +527,9 @@ export function QuestionDetailPage() {
           )}
         </div>
 
-        <div className="mt-3 space-y-3.5">
+        <div className="mt-4 space-y-3">
           {answers.length === 0 && (
-            <div className="qa-card border-dashed px-6 py-10 text-center text-sm text-slate-400">
+            <div className="rounded-xl border border-dashed border-slate-300 px-6 py-10 text-center text-sm text-slate-500">
               还没有回答，欢迎在下方写下你的解答。
             </div>
           )}
@@ -641,8 +639,10 @@ export function QuestionDetailPage() {
       </section>
 
       {/* 写回答区域 */}
-      <section className="qa-card mt-7 p-4 sm:p-6">
-        <h2 className="text-base font-bold text-slate-900">写下你的回答</h2>
+      <section id="write-answer" className="mt-8 scroll-mt-20" aria-labelledby="write-answer-title">
+        <h2 id="write-answer-title" className="ui-section-title border-b border-[var(--border)] pb-2.5">
+          写回答
+        </h2>
         {cannotCreate ? (
           <div className="mt-3">
             {archived ? (
@@ -657,7 +657,7 @@ export function QuestionDetailPage() {
           </div>
         ) : user ? (
           <form
-            className="mt-3.5 space-y-3"
+            className="mt-4 space-y-3"
             onSubmit={async (e) => {
               e.preventDefault();
               setError(null);
@@ -698,23 +698,24 @@ export function QuestionDetailPage() {
               placeholder="用 Markdown、代码块与 LaTeX 公式清晰作答，支持粘贴或上传图片"
             />
             {error && (
-              <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700 break-words">
+              <p role="alert" className="ui-notice ui-notice-danger break-words">
                 {error}
               </p>
             )}
-            <div className="flex justify-end">
+            <div className="flex items-center justify-between gap-3">
+              <p className="hidden text-xs text-slate-400 sm:block">支持 Markdown、代码块与 LaTeX 公式，草稿自动保存在本机</p>
               <button
                 type="submit"
                 disabled={submitting || (!draft.trim() && !hasRichContent(draft))}
-                className="inline-flex h-11 items-center rounded-xl bg-indigo-600 px-6 text-sm font-medium text-white shadow-xs transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="ui-btn ui-btn-primary h-10 px-5"
               >
                 {submitting ? "提交中…" : "提交回答"}
               </button>
             </div>
           </form>
         ) : (
-          <p className="mt-3 text-sm text-slate-500">
-            <Link href="/login" className="font-medium text-indigo-600 hover:underline">
+          <p className="mt-4 text-sm text-slate-500">
+            <Link href="/login" className="font-medium text-indigo-700 hover:underline">
               登录
             </Link>
             后即可参与回答与追问。

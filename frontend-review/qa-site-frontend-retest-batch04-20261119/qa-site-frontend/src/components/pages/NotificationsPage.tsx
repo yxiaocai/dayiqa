@@ -56,24 +56,24 @@ function List() {
   }, [unreadOnly, version, setUnreadCount]);
 
   return (
-    <div className="mx-auto w-full max-w-3xl min-w-0 px-4 py-6 sm:px-5">
+    <div className="mx-auto w-full max-w-3xl min-w-0 px-4 pt-5 sm:px-6 sm:pt-7">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">消息通知</h1>
+            <h1 className="ui-page-title">消息通知</h1>
             {unreadCount > 0 && (
-              <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
+              <span className="text-[13px] text-slate-500">
                 {unreadCount} 条未读
               </span>
             )}
           </div>
-          <p className="mt-1 text-sm text-slate-500">回答、追问、采纳与课程变更都会在此提醒。</p>
+          <p className="mt-1 text-[13px] text-slate-500">回答、追问、采纳与课程变更</p>
         </div>
 
         <button
           type="button"
           disabled={unreadCount === 0}
-          className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-medium text-indigo-600 shadow-2xs transition-colors hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-45"
+          className="ui-btn ui-btn-secondary"
           onClick={async () => {
             await markAllNotificationsRead();
             setItems((prev) =>
@@ -91,17 +91,14 @@ function List() {
         </button>
       </div>
 
-      <div className="mt-4 inline-flex rounded-xl bg-slate-200/60 p-1 text-xs">
+      <div className="mt-4 ui-segment" role="group" aria-label="通知筛选">
         <button
           type="button"
           onClick={() => {
             setLoading(true);
             setUnreadOnly(false);
           }}
-          className={cn(
-            "h-8 rounded-lg px-3.5 font-medium transition-colors",
-            !unreadOnly ? "bg-white text-indigo-700 shadow-2xs" : "text-slate-600 hover:text-slate-900",
-          )}
+          aria-pressed={!unreadOnly}
         >
           全部
         </button>
@@ -111,10 +108,7 @@ function List() {
             setLoading(true);
             setUnreadOnly(true);
           }}
-          className={cn(
-            "h-8 rounded-lg px-3.5 font-medium transition-colors",
-            unreadOnly ? "bg-white text-indigo-700 shadow-2xs" : "text-slate-600 hover:text-slate-900",
-          )}
+          aria-pressed={unreadOnly}
         >
           仅看未读
         </button>

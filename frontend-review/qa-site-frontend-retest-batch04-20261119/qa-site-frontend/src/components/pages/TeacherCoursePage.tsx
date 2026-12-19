@@ -176,7 +176,7 @@ function CourseManage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-4xl min-w-0 px-4 py-6 sm:px-5">
+    <div className="mx-auto w-full max-w-4xl min-w-0 px-4 pt-5 sm:px-6 sm:pt-7">
       <Link
         href="/teacher"
         className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-medium text-slate-500 hover:bg-white hover:text-indigo-700"
@@ -211,7 +211,7 @@ function CourseManage() {
         </div>
       )}
       {error && (
-        <p className="mt-4 break-words rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <p className="ui-notice ui-notice-danger mt-4 break-words">
           {error}
         </p>
       )}

@@ -39,31 +39,31 @@ export function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 px-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:items-center sm:p-4"
       onClick={onCancel}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title || message}
-        className="w-full max-w-sm rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xl"
+        className="max-h-full w-full max-w-sm overflow-y-auto rounded-xl border border-[var(--border)] bg-white p-5 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start gap-3">
           {tone === "danger" && (
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
-              <AlertTriangleIcon size={20} />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose-50 text-rose-600">
+              <AlertTriangleIcon size={16} />
             </span>
           )}
           <div className="min-w-0 flex-1">
             {title && <h2 className="text-base font-semibold text-slate-900">{title}</h2>}
-            <p className={cn("text-sm leading-relaxed text-slate-700", title && "mt-1")}>{message}</p>
+            <p className={cn("text-sm leading-relaxed text-slate-600", title && "mt-1")}>{message}</p>
           </div>
         </div>
-        <div className="mt-5 flex justify-end gap-2">
+        <div className="mt-5 grid grid-cols-2 gap-2 sm:flex sm:justify-end">
           <button
             type="button"
-            className="inline-flex h-11 items-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+            className="ui-btn ui-btn-secondary h-10"
             onClick={onCancel}
           >
             {cancelLabel}
@@ -72,10 +72,8 @@ export function ConfirmDialog({
             ref={confirmRef}
             type="button"
             className={cn(
-              "inline-flex h-11 items-center rounded-xl px-4 text-sm font-medium text-white shadow-xs transition-colors",
-              tone === "danger"
-                ? "bg-rose-600 hover:bg-rose-700"
-                : "bg-indigo-600 hover:bg-indigo-700",
+              "ui-btn h-10 text-white",
+              tone === "danger" ? "bg-rose-600 hover:bg-rose-700" : "ui-btn-primary",
             )}
             onClick={onConfirm}
           >

@@ -96,7 +96,7 @@ function EditForm() {
 
   if (archived) {
     return (
-      <div className="mx-auto w-full max-w-3xl min-w-0 px-4 py-6 sm:px-5">
+      <div className="mx-auto w-full max-w-3xl min-w-0 px-4 pt-5 sm:px-6 sm:pt-7">
         <Link
           href={`/q/${question.id}`}
           className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-medium text-slate-500 hover:bg-white hover:text-indigo-700"
@@ -104,7 +104,7 @@ function EditForm() {
           <ChevronLeftIcon size={15} />
           返回问题
         </Link>
-        <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">编辑问题</h1>
+        <h1 className="mt-3 ui-page-title">编辑问题</h1>
         <div className="mt-4">
           <ArchivedNotice />
         </div>
@@ -113,7 +113,7 @@ function EditForm() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl min-w-0 px-4 py-6 sm:px-5">
+    <div className="mx-auto w-full max-w-3xl min-w-0 px-4 pt-5 sm:px-6 sm:pt-7">
       <Link
         href={`/q/${question.id}`}
         className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-medium text-slate-500 hover:bg-white hover:text-indigo-700"
@@ -121,7 +121,7 @@ function EditForm() {
         <ChevronLeftIcon size={15} />
         返回问题
       </Link>
-      <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">编辑问题</h1>
+      <h1 className="mt-3 ui-page-title">编辑问题</h1>
 
       {cautious && (
         <div className="mt-3 flex items-center gap-2 rounded-xl border border-amber-200/90 bg-amber-50/90 px-3.5 py-2.5 text-sm text-amber-900">
@@ -188,7 +188,7 @@ function EditForm() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             maxLength={80}
-            className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+            className="ui-input mt-1.5"
           />
         </label>
 
@@ -218,7 +218,7 @@ function EditForm() {
         </div>
 
         {error && (
-          <p className="break-words rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
+          <p className="ui-notice ui-notice-danger break-words">
             {error}
           </p>
         )}
@@ -233,7 +233,7 @@ function EditForm() {
           <button
             type="submit"
             disabled={pending}
-            className="inline-flex h-11 items-center rounded-xl bg-indigo-600 px-6 text-sm font-medium text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-700 disabled:opacity-50"
+            className="inline-flex h-11 items-center rounded-xl bg-indigo-600 px-6 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
           >
             {pending ? "保存中…" : "保存修改"}
           </button>

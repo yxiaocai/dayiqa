@@ -85,25 +85,23 @@ function MeContent() {
         ];
 
   return (
-    <div className="mx-auto w-full max-w-4xl min-w-0 px-4 py-6 sm:px-5">
+    <div className="mx-auto w-full max-w-4xl min-w-0 px-4 pt-5 sm:px-6 sm:pt-7">
       {/* 个人头部概览卡 */}
       {user && (
-        <div className="qa-card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3.5">
             <Avatar name={user.displayName} src={user.avatarUrl} size="lg" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="truncate text-xl font-bold tracking-tight text-slate-900">
-                  {user.displayName}
-                </h1>
+                <h1 className="ui-page-title truncate">{user.displayName}</h1>
                 <span
                   className={cn(
-                    "rounded-full px-2.5 py-0.5 text-xs font-medium",
+                    "text-[13px]",
                     user.role === "admin"
-                      ? "bg-amber-50 text-amber-700"
+                      ? "text-amber-700"
                       : user.role === "teacher"
-                        ? "bg-indigo-50 text-indigo-700"
-                        : "bg-slate-100 text-slate-600",
+                        ? "text-indigo-700"
+                        : "text-slate-500",
                   )}
                 >
                   {ROLE_LABEL[user.role]}
@@ -118,7 +116,7 @@ function MeContent() {
           {user.role === "student" && (
             <Link
               href="/join"
-              className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 px-4 text-sm font-medium text-indigo-700 transition-colors hover:bg-indigo-100/70"
+              className="ui-btn ui-btn-secondary"
             >
               <KeyIcon size={15} />
               加入新课程
@@ -128,30 +126,25 @@ function MeContent() {
       )}
 
       {/* 标签栏 */}
-      <div className="no-scrollbar mt-5 flex gap-1 overflow-x-auto rounded-2xl border border-slate-200/80 bg-white p-1.5 shadow-2xs">
+      <div className="ui-tabs mt-6" role="tablist" aria-label="个人中心">
         {tabs.map((t) => (
           <button
             key={t.id}
             type="button"
+            role="tab"
+            aria-selected={tab === t.id}
             onClick={() => {
               setTab(t.id);
               router.replace(`/me?tab=${t.id}`, { scroll: false });
             }}
-            className={cn(
-              "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-sm font-medium transition-all",
-              tab === t.id
-                ? "bg-indigo-600 text-white shadow-xs"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
-            )}
+            className="ui-tab"
           >
             {t.icon}
             <span>{t.label}</span>
             {t.badge && t.badge > 0 ? (
               <span
-                className={cn(
-                  "rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none",
-                  tab === t.id ? "bg-white/20 text-white" : "bg-rose-500 text-white",
-                )}
+                aria-label={`${t.badge} 条未读`}
+                className="rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white"
               >
                 {t.badge > 99 ? "99+" : t.badge}
               </span>
@@ -291,7 +284,7 @@ function MyCourses() {
   return (
     <div className="space-y-3">
       {error && (
-        <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <p className="ui-notice ui-notice-danger">
           {error}
         </p>
       )}
@@ -434,17 +427,14 @@ function MyNotifications() {
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex rounded-xl bg-slate-200/60 p-0.5 text-xs">
+        <div className="ui-segment" role="group" aria-label="通知筛选">
           <button
             type="button"
             onClick={() => {
               setLoading(true);
               setUnreadOnly(false);
             }}
-            className={cn(
-              "h-8 rounded-lg px-3 font-medium transition-colors",
-              !unreadOnly ? "bg-white text-indigo-700 shadow-2xs" : "text-slate-600",
-            )}
+            aria-pressed={!unreadOnly}
           >
             全部通知
           </button>
@@ -454,10 +444,7 @@ function MyNotifications() {
               setLoading(true);
               setUnreadOnly(true);
             }}
-            className={cn(
-              "h-8 rounded-lg px-3 font-medium transition-colors",
-              unreadOnly ? "bg-white text-indigo-700 shadow-2xs" : "text-slate-600",
-            )}
+            aria-pressed={unreadOnly}
           >
             仅看未读
           </button>
@@ -600,7 +587,7 @@ function MyProfile() {
             onChange={(e) => setDisplayName(e.target.value)}
             maxLength={80}
             required
-            className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+            className="ui-input mt-1.5"
           />
         </label>
         <label className="block text-xs font-medium text-slate-600">
@@ -611,11 +598,11 @@ function MyProfile() {
             maxLength={500}
             rows={4}
             placeholder="介绍一下你的专业、年级或研究方向…"
-            className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+            className="ui-input mt-1.5 h-auto py-2 leading-relaxed"
           />
         </label>
         {error && (
-          <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+          <p className="ui-notice ui-notice-danger">
             {error}
           </p>
         )}

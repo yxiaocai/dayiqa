@@ -188,7 +188,7 @@ function CommentItem({
               onChange={(e) => setEditBody(e.target.value)}
               rows={2}
               maxLength={2000}
-              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+              className="ui-input h-auto py-2 leading-relaxed"
             />
             {editError && (
               <p className="text-xs text-rose-600" role="alert">
