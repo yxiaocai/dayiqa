@@ -43,24 +43,19 @@ export function TeacherPage() {
 function TeacherDashboard() {
   const [tab, setTab] = useState<"queue" | "courses">("queue");
   return (
-    <div className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 sm:px-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">老师工作台</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            处理待回答问题，管理课程、班级、邀请码与成员。
-          </p>
+    <div className="ui-container">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="ui-page-title">老师工作台</h1>
+          <p className="mt-1 text-[13px] text-slate-500">待回答问题与课程管理</p>
         </div>
-        <Link
-          href="/teacher/moderation"
-          className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 px-4 text-sm font-medium text-indigo-700 transition-colors hover:bg-indigo-100/70"
-        >
+        <Link href="/teacher/moderation" className="ui-btn ui-btn-secondary" title="隐藏 / 软删 / 置顶">
           <ShieldIcon size={15} />
-          内容治理（隐藏 / 软删 / 置顶）
+          内容治理
         </Link>
       </div>
 
-      <div className="mt-5 inline-flex rounded-2xl border border-slate-200/80 bg-white p-1.5 shadow-2xs">
+      <div className="ui-tabs mt-5" role="tablist" aria-label="工作台视图">
         {(
           [
             { id: "queue", label: "待回答队列", icon: <MessageSquareIcon size={15} /> },
@@ -70,13 +65,10 @@ function TeacherDashboard() {
           <button
             key={t.id}
             type="button"
+            role="tab"
+            aria-selected={tab === t.id}
             onClick={() => setTab(t.id)}
-            className={cn(
-              "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-4 text-sm font-medium transition-all",
-              tab === t.id
-                ? "bg-indigo-600 text-white shadow-xs"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
-            )}
+            className="ui-tab"
           >
             {t.icon}
             {t.label}
@@ -84,7 +76,7 @@ function TeacherDashboard() {
         ))}
       </div>
 
-      <div className="mt-5">{tab === "queue" ? <QueuePanel /> : <CoursesPanel />}</div>
+      <div className="mt-4">{tab === "queue" ? <QueuePanel /> : <CoursesPanel />}</div>
     </div>
   );
 }
@@ -121,9 +113,10 @@ function QueuePanel() {
   }, [courseId, classId, key]);
 
   return (
-    <div className="space-y-4">
-      <div className="qa-card p-4">
+    <div className="space-y-3">
+      <div className="lg:max-w-[26rem]">
         <CourseSelector
+          compact
           courses={courses}
           classes={classes}
           courseId={courseId}
@@ -138,24 +131,28 @@ function QueuePanel() {
 
       {isArchivedCourse(courses.find((c) => c.id === courseId)) && <ArchivedNotice />}
       {error && (
-        <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <p role="alert" className="ui-notice ui-notice-danger">
           {error}
         </p>
       )}
       {loading && (
-        <div className="space-y-3">
+        <div className="qa-list" aria-busy="true">
           <QuestionCardSkeleton />
           <QuestionCardSkeleton />
         </div>
       )}
       {!loading && items.length === 0 && !error && (
-        <div className="qa-card border-dashed px-6 py-14 text-center text-sm text-slate-500">
+        <div className="qa-card px-6 py-14 text-center text-sm text-slate-500">
           当前筛选下没有待回答的问题。
         </div>
       )}
-      {items.map((q) => (
-        <QuestionCard key={q.id} question={q} />
-      ))}
+      {!loading && items.length > 0 && (
+        <div className="qa-list">
+          {items.map((q) => (
+            <QuestionCard key={q.id} question={q} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -278,7 +275,7 @@ function CoursesPanel() {
             placeholder="例如：数据结构 2026 秋"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+            className="ui-input mt-1.5"
           />
           {fields.name && <p className="mt-1 text-xs text-rose-600">{fields.name}</p>}
         </label>
@@ -290,7 +287,7 @@ function CoursesPanel() {
             placeholder="例如：2026-秋"
             value={term}
             onChange={(e) => setTerm(e.target.value)}
-            className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+            className="ui-input mt-1.5"
           />
           {fields.term && <p className="mt-1 text-xs text-rose-600">{fields.term}</p>}
         </label>
@@ -303,19 +300,19 @@ function CoursesPanel() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={3}
-            className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+            className="ui-input mt-1.5 h-auto py-2 leading-relaxed"
           />
           {fields.description && <p className="mt-1 text-xs text-rose-600">{fields.description}</p>}
         </label>
         {error && (
-          <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+          <p className="ui-notice ui-notice-danger">
             {error}
           </p>
         )}
         <button
           type="submit"
           disabled={pending}
-          className="h-11 w-full rounded-xl bg-indigo-600 text-sm font-medium text-white shadow-sm shadow-indigo-600/20 transition-colors hover:bg-indigo-700 disabled:opacity-50"
+          className="h-11 w-full rounded-xl bg-indigo-600 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:opacity-50"
         >
           {pending ? "创建中…" : "创建课程（默认为草稿）"}
         </button>

@@ -30,7 +30,7 @@ function JoinForm() {
         <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
           <KeyIcon size={22} />
         </span>
-        <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">加入课程</h1>
+        <h1 className="mt-4 ui-page-title">加入课程</h1>
         <p className="mt-1.5 text-sm leading-relaxed text-slate-500">
           {INVITE_CODE_HINT}。展示为大写，输入大小写均可。
         </p>
@@ -69,14 +69,14 @@ function JoinForm() {
             />
           </label>
           {error && (
-            <p className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 break-words">
+            <p className="ui-notice ui-notice-danger break-words">
               {error}
             </p>
           )}
           <button
             type="submit"
             disabled={pending || !code.trim()}
-            className="h-11 w-full rounded-xl bg-indigo-600 text-sm font-medium text-white shadow-sm shadow-indigo-600/20 transition-colors hover:bg-indigo-700 disabled:opacity-50"
+            className="h-11 w-full rounded-xl bg-indigo-600 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:opacity-50"
           >
             {pending ? "加入中…" : "加入课程"}
           </button>

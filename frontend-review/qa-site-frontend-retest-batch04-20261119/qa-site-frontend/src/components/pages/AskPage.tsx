@@ -98,7 +98,7 @@ function AskForm() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-3xl min-w-0 px-4 py-6 sm:px-5">
+    <div className="mx-auto w-full max-w-3xl min-w-0 px-4 pt-5 sm:px-6 sm:pt-7">
       <Link
         href="/"
         className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-medium text-slate-500 transition-colors hover:bg-white hover:text-indigo-700"
@@ -108,7 +108,7 @@ function AskForm() {
       </Link>
 
       <div className="mt-3">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">提出问题</h1>
+        <h1 className="ui-page-title">提出问题</h1>
         <p className="mt-1 text-sm text-slate-500">
           标题 5–80 字。正文支持 Markdown、LaTeX 公式与站内图片；也可只配图片、代码或公式。不允许外链图片。
         </p>
@@ -267,7 +267,7 @@ function AskForm() {
         )}
 
         {error && (
-          <p className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 break-words">
+          <p className="ui-notice ui-notice-danger break-words">
             {error}
           </p>
         )}
@@ -283,7 +283,7 @@ function AskForm() {
             <button
               type="submit"
               disabled={pending}
-              className="inline-flex h-11 items-center rounded-xl bg-indigo-600 px-6 text-sm font-medium text-white shadow-sm shadow-indigo-600/20 transition-colors hover:bg-indigo-700 disabled:opacity-50"
+              className="inline-flex h-11 items-center rounded-xl bg-indigo-600 px-6 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:opacity-50"
             >
               {pending ? "提交中…" : "发布问题"}
             </button>

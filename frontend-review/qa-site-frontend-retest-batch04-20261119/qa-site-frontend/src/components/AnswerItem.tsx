@@ -89,133 +89,70 @@ export function AnswerItem({
 
   return (
     <article
+      id={`answer-${answer.id}`}
       className={cn(
-        "qa-card p-4 sm:p-5",
-        answer.isAccepted && "border-emerald-300/90 bg-gradient-to-b from-emerald-50/35 to-white ring-1 ring-emerald-200/70",
-        hidden && "bg-slate-50/90 opacity-75",
+        "qa-card relative scroll-mt-20 px-4 py-4 sm:px-6 sm:py-5",
+        answer.isAccepted && "border-emerald-300 shadow-[inset_3px_0_0_var(--accent-emerald)]",
+        hidden && "bg-slate-50 opacity-75",
       )}
       data-hidden={hidden ? "true" : undefined}
     >
-      <div className="flex items-start gap-3 sm:gap-4">
-        <div className="flex w-11 shrink-0 flex-col items-center gap-1">
+      <div className="flex items-start gap-3 sm:gap-5">
+        <div className="flex w-9 shrink-0 flex-col items-center gap-1 pt-0.5">
           <button
             type="button"
             aria-label={answer.voted ? "取消点赞" : "点赞"}
+            aria-pressed={!!answer.voted}
+            disabled={!onVote}
             onClick={() => onVote?.(!answer.voted)}
             className={cn(
-              "flex h-10 w-10 items-center justify-center rounded-xl border transition-all",
+              "flex h-9 w-9 items-center justify-center rounded-lg border transition-colors disabled:cursor-not-allowed disabled:opacity-45",
               answer.voted
-                ? "border-indigo-300 bg-indigo-50 text-indigo-700 shadow-2xs"
-                : "border-slate-200 bg-white text-slate-500 hover:border-indigo-200 hover:bg-indigo-50/40 hover:text-indigo-600",
+                ? "border-indigo-200 bg-indigo-50 text-indigo-700"
+                : "border-[var(--border)] bg-white text-slate-500 hover:border-slate-300 hover:text-slate-900",
             )}
           >
             <ThumbsUpIcon size={16} />
           </button>
-          <span className="text-xs font-semibold text-slate-700">{answer.voteCount}</span>
+          <span className="text-xs font-medium tabular-nums text-slate-600" aria-label={`${answer.voteCount} 个赞`}>
+            {answer.voteCount}
+          </span>
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {hidden && (
-              <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-                已隐藏
+          {/* 作者与状态 */}
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-slate-500">
+            <Avatar name={name} src={answer.author?.avatarUrl} size="sm" />
+            <span className="font-medium text-slate-800">{name}</span>
+            {(role === "teacher" || role === "owner") && (
+              <span className="inline-flex items-center gap-1 font-medium text-indigo-700">
+                <AwardIcon size={12} />
+                {role === "owner" ? "课程负责人" : "教师"}
               </span>
             )}
-            {answer.deletedAt && (
-              <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-medium text-rose-700 ring-1 ring-inset ring-rose-200/80">
-                已删除
+            {role && role !== "teacher" && role !== "owner" && (
+              <span className="text-slate-400">
+                {COURSE_ROLE_LABEL[role as "owner"] ?? ROLE_LABEL[role] ?? role}
               </span>
+            )}
+            <span className="text-slate-400">· {formatRelativeTime(answer.createdAt)}</span>
+            {answer.updatedAt && answer.updatedAt !== answer.createdAt && (
+              <span className="text-slate-400">· 已编辑</span>
             )}
             {answer.isAccepted && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-200/80">
-                <CheckCircleIcon size={12} />
+              <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
+                <CheckCircleIcon size={13} />
                 已采纳
               </span>
             )}
             {answer.isOfficial && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700 ring-1 ring-inset ring-indigo-200/80">
+              <span className="inline-flex items-center gap-1 font-medium text-indigo-700">
                 <SparklesIcon size={12} />
                 官方回答
               </span>
             )}
-            {(role === "teacher" || role === "owner") && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-violet-50 px-2.5 py-0.5 text-xs font-medium text-violet-700 ring-1 ring-inset ring-violet-200/80">
-                <AwardIcon size={12} />
-                {role === "owner" ? "课程负责人" : "教师回答"}
-              </span>
-            )}
-
-            <div className="ml-auto flex flex-wrap items-center gap-1.5">
-              {canAccept && !hidden && !answer.deletedAt && (
-                <button
-                  type="button"
-                  onClick={onAccept}
-                  className={cn(
-                    "inline-flex h-9 items-center gap-1 rounded-lg border px-2.5 text-xs font-medium transition-colors",
-                    answer.isAccepted
-                      ? "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100/70"
-                      : "border-emerald-200 bg-white text-emerald-700 hover:bg-emerald-50",
-                  )}
-                >
-                  <CheckCircleIcon size={13} />
-                  {answer.isAccepted ? "取消采纳" : "采纳该回答"}
-                </button>
-              )}
-              {canOfficial && onOfficial && (
-                <button
-                  type="button"
-                  onClick={onOfficial}
-                  className="inline-flex h-9 items-center gap-1 rounded-lg border border-indigo-200 bg-white px-2.5 text-xs font-medium text-indigo-700 transition-colors hover:bg-indigo-50"
-                >
-                  <SparklesIcon size={13} />
-                  {answer.isOfficial ? "取消官方" : "标为官方回答"}
-                </button>
-              )}
-              {canEdit && onEdit && !answer.deletedAt && !editing && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (answer.isAccepted) return;
-                    setEditBody(answer.body);
-                    setEditError(null);
-                    setEditing(true);
-                  }}
-                  disabled={!!answer.isAccepted}
-                  title={answer.isAccepted ? "已被采纳的回答已锁定，须先取消采纳后再编辑" : undefined}
-                  className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-indigo-700 disabled:cursor-not-allowed disabled:opacity-45"
-                >
-                  <PencilIcon size={12} />
-                  编辑
-                </button>
-              )}
-              {canDelete && !answer.deletedAt && (
-                <button
-                  type="button"
-                  onClick={() => (answer.isAccepted ? undefined : setConfirmAuthorDelete(true))}
-                  disabled={!!answer.isAccepted}
-                  title={answer.isAccepted ? "已被采纳的回答已锁定，须先取消采纳后再删除" : undefined}
-                  className="inline-flex h-9 items-center gap-1 rounded-lg border border-rose-200/80 bg-white px-2.5 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-50 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-400 disabled:hover:bg-white"
-                >
-                  <TrashIcon size={12} />
-                  删除回答
-                </button>
-              )}
-              {moderation && (
-                <ModerationMenu
-                  state={{ hidden, deleted: !!answer.deletedAt }}
-                  archived={moderation.archived}
-                  notice={moderation.notice}
-                  onHide={() => (answer.isAccepted ? setConfirmHide(true) : void moderation.onHide())}
-                  onUnhide={() => void moderation.onUnhide()}
-                  onRestore={() => void moderation.onRestore()}
-                  onDelete={
-                    moderation.onDelete
-                      ? () => (answer.isAccepted ? setConfirmDelete(true) : void moderation.onDelete?.())
-                      : undefined
-                  }
-                />
-              )}
-            </div>
+            {hidden && <span className="font-medium text-slate-600">已隐藏</span>}
+            {answer.deletedAt && <span className="font-medium text-rose-600">已删除</span>}
           </div>
 
           {editing ? (
@@ -259,47 +196,109 @@ export function AnswerItem({
                 <button
                   type="submit"
                   disabled={editPending}
-                  className="inline-flex h-10 items-center rounded-xl bg-indigo-600 px-4 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+                  className="ui-btn ui-btn-primary"
                 >
                   {editPending ? "保存中…" : "保存修改"}
                 </button>
                 <button
                   type="button"
                   onClick={() => setEditing(false)}
-                  className="inline-flex h-10 items-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                  className="ui-btn ui-btn-secondary"
                 >
                   取消
                 </button>
               </div>
             </form>
           ) : (
-            <MarkdownViewer content={answer.body} attachments={answer.attachments} className="mt-3" />
+            <MarkdownViewer content={answer.body} attachments={answer.attachments} className="mt-2.5" />
           )}
 
-          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
-            <Avatar name={name} src={answer.author?.avatarUrl} size="sm" />
-            <span className="font-medium text-slate-800">{name}</span>
-            {role && (
-              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600">
-                {COURSE_ROLE_LABEL[role as "owner"] ?? ROLE_LABEL[role] ?? role}
-              </span>
-            )}
-            <span className="text-slate-400">· {formatRelativeTime(answer.createdAt)}</span>
-            {answer.updatedAt && answer.updatedAt !== answer.createdAt && (
-              <span className="text-slate-400">· 已编辑</span>
-            )}
+          {/* 操作 */}
+          <div className="mt-3 flex flex-wrap items-center gap-1">
             <button
               type="button"
-              className="ml-auto inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-indigo-600 transition-colors hover:bg-indigo-50"
+              aria-expanded={showComments}
+              className="ui-btn ui-btn-ghost ui-btn-sm -ml-2.5"
               onClick={() => setShowComments((v) => !v)}
             >
               <MessageSquareIcon size={13} />
               {showComments ? "收起追问" : `追问 ${answer.commentCount}`}
             </button>
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
+              {canAccept && !hidden && !answer.deletedAt && (
+                <button
+                  type="button"
+                  onClick={onAccept}
+                  className={cn(
+                    "ui-btn ui-btn-sm",
+                    answer.isAccepted
+                      ? "ui-btn-secondary"
+                      : "border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-700",
+                  )}
+                >
+                  <CheckCircleIcon size={13} />
+                  {answer.isAccepted ? "取消采纳" : "采纳该回答"}
+                </button>
+              )}
+              {canOfficial && onOfficial && (
+                <button
+                  type="button"
+                  onClick={onOfficial}
+                  className="ui-btn ui-btn-secondary ui-btn-sm"
+                >
+                  <SparklesIcon size={13} />
+                  {answer.isOfficial ? "取消官方" : "标为官方回答"}
+                </button>
+              )}
+              {canEdit && onEdit && !answer.deletedAt && !editing && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (answer.isAccepted) return;
+                    setEditBody(answer.body);
+                    setEditError(null);
+                    setEditing(true);
+                  }}
+                  disabled={!!answer.isAccepted}
+                  title={answer.isAccepted ? "已被采纳的回答已锁定，须先取消采纳后再编辑" : undefined}
+                  className="ui-btn ui-btn-ghost ui-btn-sm"
+                >
+                  <PencilIcon size={12} />
+                  编辑
+                </button>
+              )}
+              {canDelete && !answer.deletedAt && (
+                <button
+                  type="button"
+                  onClick={() => (answer.isAccepted ? undefined : setConfirmAuthorDelete(true))}
+                  disabled={!!answer.isAccepted}
+                  title={answer.isAccepted ? "已被采纳的回答已锁定，须先取消采纳后再删除" : undefined}
+                  className="ui-btn ui-btn-ghost ui-btn-sm text-rose-700 hover:!bg-rose-50"
+                >
+                  <TrashIcon size={12} />
+                  删除回答
+                </button>
+              )}
+              {moderation && (
+                <ModerationMenu
+                  state={{ hidden, deleted: !!answer.deletedAt }}
+                  archived={moderation.archived}
+                  notice={moderation.notice}
+                  onHide={() => (answer.isAccepted ? setConfirmHide(true) : void moderation.onHide())}
+                  onUnhide={() => void moderation.onUnhide()}
+                  onRestore={() => void moderation.onRestore()}
+                  onDelete={
+                    moderation.onDelete
+                      ? () => (answer.isAccepted ? setConfirmDelete(true) : void moderation.onDelete?.())
+                      : undefined
+                  }
+                />
+              )}
+            </div>
           </div>
 
           {showComments && (
-            <div className="mt-3 border-t border-slate-100 pt-3">
+            <div className="mt-2 border-t border-[var(--divider)] pt-3">
               <CommentThread
                 comments={comments}
                 onReply={onComment}

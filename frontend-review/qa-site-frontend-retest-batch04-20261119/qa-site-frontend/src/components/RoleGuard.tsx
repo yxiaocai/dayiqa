@@ -32,7 +32,7 @@ export function RoleGuard({
           <p className="mt-2 text-sm text-slate-500">{hint ?? "登录后即可访问该页面。"}</p>
           <Link
             href="/login"
-            className="mt-6 inline-flex h-11 items-center rounded-xl bg-indigo-600 px-6 text-sm font-medium text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-700"
+            className="mt-6 inline-flex h-11 items-center rounded-xl bg-indigo-600 px-6 text-sm font-medium text-white hover:bg-indigo-700"
           >
             去登录
           </Link>

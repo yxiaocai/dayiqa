@@ -1,121 +1,103 @@
 import Link from "next/link";
 import type { Question } from "@/lib/types";
 import { Avatar } from "@/components/Avatar";
-import {
-  CheckCircleIcon,
-  EyeIcon,
-  MessageSquareIcon,
-  PinIcon,
-  ThumbsUpIcon,
-} from "@/components/Icons";
+import { CheckIcon, MessageSquareIcon, PinIcon, ThumbsUpIcon } from "@/components/Icons";
 import { authorLabel, cn, formatRelativeTime, isAnonymousAuthor, STATUS_LABEL } from "@/lib/utils";
 
+/**
+ * 问题条目。单独使用时是一张卡片；放进 `.qa-list` 容器时自动变成以细线分隔的列表行。
+ * 左侧状态列让用户一眼区分「已采纳 / 有回答 / 无回答」。
+ */
 export function QuestionCard({ question }: { question: Question }) {
   const name = authorLabel(question.author, question.isAnonymous);
   const anonymous = isAnonymousAuthor(question.author, question.isAnonymous);
-  const answered = question.hasAcceptedAnswer || question.answerCount > 0;
+  const accepted = !!question.hasAcceptedAnswer;
+  const answered = question.answerCount > 0;
+  const classLabel = question.className ?? (question.classId ? "" : "未分班");
 
   return (
-    <article className="qa-card qa-card-hover group min-w-0 max-w-full overflow-hidden p-4 sm:p-5">
+    <article className="qa-card qa-card-hover group relative min-w-0 max-w-full px-4 py-3.5 sm:px-5 sm:py-4">
       <div className="flex min-w-0 items-start gap-4">
-        <div className="hidden w-16 shrink-0 flex-col gap-2 pt-0.5 text-center sm:flex">
+        {/* 桌面端状态列 */}
+        <div className="hidden w-[4.25rem] shrink-0 flex-col items-stretch gap-1.5 pt-0.5 text-center sm:flex">
           <div
             className={cn(
-              "rounded-xl border px-2 py-1.5",
-              question.hasAcceptedAnswer
-                ? "border-emerald-200 bg-emerald-50/90 text-emerald-700"
+              "flex h-12 flex-col items-center justify-center rounded-lg border",
+              accepted
+                ? "border-emerald-600 bg-emerald-600 text-white"
                 : answered
-                  ? "border-indigo-100 bg-indigo-50/70 text-indigo-700"
-                  : "border-slate-200/80 bg-slate-50/70 text-slate-500",
+                  ? "border-slate-300 text-slate-700"
+                  : "border-dashed border-slate-200 text-slate-400",
             )}
           >
-            <div className="text-base font-bold leading-tight">{question.answerCount}</div>
-            <div className="mt-0.5 text-[11px] font-medium">
-              {question.hasAcceptedAnswer ? "已采纳" : "回答"}
-            </div>
+            <span className="flex items-center gap-0.5 text-[15px] font-semibold leading-none tabular-nums">
+              {accepted && <CheckIcon size={13} strokeWidth={2.4} />}
+              {question.answerCount}
+            </span>
+            <span className="mt-1 text-[11px] leading-none">{accepted ? "已采纳" : "回答"}</span>
           </div>
-          <div className="flex items-center justify-center gap-1 text-xs text-slate-500" title="点赞数">
-            <ThumbsUpIcon size={12} className="text-slate-400" />
-            <span className="font-medium text-slate-700">{question.voteCount}</span>
-          </div>
+          <span className="text-xs tabular-nums text-slate-400">
+            {question.voteCount}
+            <span className="ml-0.5">赞</span>
+          </span>
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {question.pinnedAt && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 ring-1 ring-inset ring-amber-200/70">
-                <PinIcon size={11} />
-                置顶
-              </span>
-            )}
-            <StatusBadge status={question.status} accepted={question.hasAcceptedAnswer} />
-            {question.deletedAt && (
-              <span className="rounded-full bg-rose-50 px-2 py-0.5 text-xs font-medium text-rose-700 ring-1 ring-inset ring-rose-200/70">
-                已删除
-              </span>
-            )}
-            {question.courseName && (
-              <span className="max-w-full truncate rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-                {question.courseName}
-                {question.className ? ` · ${question.className}` : question.classId ? "" : " · 未分班"}
-              </span>
-            )}
-          </div>
-
-          <h2 className="mt-2 text-base font-semibold leading-snug tracking-tight break-words text-slate-900 sm:text-[17px]">
+          <h2 className="text-[15px] font-semibold leading-snug break-words text-slate-900 sm:text-base">
             <Link
               href={`/q/${question.id}`}
-              className="transition-colors group-hover:text-indigo-700"
+              className="rounded-sm transition-colors after:absolute after:inset-0 after:content-[''] group-hover:text-indigo-700"
             >
+              {question.pinnedAt && (
+                <>
+                  <PinIcon size={13} className="mr-1 inline-block -translate-y-px text-slate-400" />
+                  <span className="sr-only">置顶：</span>
+                </>
+              )}
               {question.title}
             </Link>
           </h2>
 
           {question.snippet ? (
-            <p className="mt-1.5 line-clamp-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-600">
+            <p className="mt-1 line-clamp-2 break-words text-[13px] leading-relaxed text-slate-500">
               {question.snippet}
             </p>
           ) : null}
 
-          {question.tags.length > 0 && (
-            <div className="mt-2.5 flex flex-wrap gap-1.5">
-              {question.tags.map((tag) => (
-                <span
-                  key={tag.id}
-                  className="rounded-lg bg-indigo-50/80 px-2 py-0.5 text-xs font-medium text-indigo-700 ring-1 ring-inset ring-indigo-100"
-                >
-                  #{tag.name}
-                </span>
-              ))}
-            </div>
-          )}
+          <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500">
+            <StatusBadge status={question.status} accepted={accepted} />
+            {question.deletedAt && <span className="font-medium text-rose-600">已删除</span>}
+            {question.courseName && (
+              <span className="min-w-0 max-w-full truncate text-slate-600">
+                {question.courseName}
+                {classLabel ? <span className="text-slate-400"> · {classLabel}</span> : null}
+              </span>
+            )}
+            {question.tags.map((tag) => (
+              <span key={tag.id} className="text-slate-500">
+                #{tag.name}
+              </span>
+            ))}
 
-          <div className="mt-3.5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-slate-100 pt-2.5 text-xs text-slate-500">
-            <div className="flex min-w-0 items-center gap-2">
+            <span className="ml-auto flex min-w-0 items-center gap-1.5 text-slate-400">
               <Avatar name={name} src={question.author?.avatarUrl} anonymous={anonymous} size="sm" />
-              <span className="truncate font-medium text-slate-700">{name}</span>
-              {question.editedAt && (
-                <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-400">
-                  已编辑
-                </span>
-              )}
-              <span className="text-slate-400">· {formatRelativeTime(question.createdAt)}</span>
-            </div>
+              <span className="max-w-[8rem] truncate text-slate-600">{name}</span>
+              {question.editedAt && <span>· 已编辑</span>}
+              <span>· {formatRelativeTime(question.createdAt)}</span>
+            </span>
+          </div>
 
-            <div className="ml-auto flex items-center gap-3 text-slate-400">
-              <span className="inline-flex items-center gap-1 sm:hidden">
-                <ThumbsUpIcon size={12} />
-                {question.voteCount}
-              </span>
-              <span className="inline-flex items-center gap-1 sm:hidden">
-                <MessageSquareIcon size={12} />
-                {question.answerCount}
-              </span>
-              <span className="hidden items-center gap-1 sm:inline-flex">
-                <EyeIcon size={13} />
-                {question.viewCount} 浏览
-              </span>
-            </div>
+          {/* 移动端计数 */}
+          <div className="mt-2 flex items-center gap-3 text-xs text-slate-400 sm:hidden">
+            <span className="inline-flex items-center gap-1">
+              <MessageSquareIcon size={12} />
+              {question.answerCount} 回答
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <ThumbsUpIcon size={12} />
+              {question.voteCount} 赞
+            </span>
+            <span>{question.viewCount} 浏览</span>
           </div>
         </div>
       </div>
@@ -123,25 +105,32 @@ export function QuestionCard({ question }: { question: Question }) {
   );
 }
 
+const STATUS_TONE: Record<string, string> = {
+  open: "text-amber-700",
+  answered: "text-slate-600",
+  closed: "text-slate-500",
+  hidden: "text-rose-600",
+};
+const STATUS_DOT: Record<string, string> = {
+  open: "bg-amber-500",
+  answered: "bg-slate-400",
+  closed: "bg-slate-300",
+  hidden: "bg-rose-500",
+};
+
+/** 问题状态：圆点 + 文字，不依赖颜色单独传达含义。 */
 export function StatusBadge({ status, accepted }: { status: Question["status"]; accepted?: boolean }) {
   if (accepted) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-200/80">
-        <CheckCircleIcon size={11} />
+      <span className="inline-flex shrink-0 items-center gap-1 font-medium text-emerald-700">
+        <CheckIcon size={12} strokeWidth={2.4} />
         已采纳
       </span>
     );
   }
   return (
-    <span
-      className={cn(
-        "rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset",
-        status === "open" && "bg-amber-50 text-amber-700 ring-amber-200/80",
-        status === "answered" && "bg-sky-50 text-sky-700 ring-sky-200/80",
-        status === "closed" && "bg-slate-100 text-slate-600 ring-slate-200/80",
-        status === "hidden" && "bg-rose-50 text-rose-700 ring-rose-200/80",
-      )}
-    >
+    <span className={cn("inline-flex shrink-0 items-center gap-1.5 font-medium", STATUS_TONE[status])}>
+      <span aria-hidden="true" className={cn("h-1.5 w-1.5 rounded-full", STATUS_DOT[status])} />
       {STATUS_LABEL[status] ?? status}
     </span>
   );

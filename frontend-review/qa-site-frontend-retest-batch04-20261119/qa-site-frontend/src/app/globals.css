@@ -4,22 +4,56 @@
 :root {
   --background: #f6f8fb;
   --surface: #ffffff;
-  --surface-subtle: #f1f5f9;
+  --surface-subtle: #f8fafc;
+  --surface-hover: #f8fafc;
   --foreground: #0f172a;
+  --text-secondary: #334155;
   --muted: #64748b;
-  --border: #e2e8f0;
+  --subtle: #94a3b8;
+  --border: #e4e8ef;
+  --border-strong: #cfd6e1;
+  --divider: #eef1f5;
   --primary: #4338ca;
   --primary-hover: #3730a3;
   --primary-soft: #eef2ff;
+  --primary-ring: rgba(67, 56, 202, 0.18);
   --accent-emerald: #059669;
+  --accent-emerald-soft: #ecfdf5;
   --accent-amber: #d97706;
+  --accent-amber-soft: #fffbeb;
   --accent-rose: #e11d48;
-  --bottom-nav-offset: 5rem;
+  --header-height: 3.5rem;
+  --bottom-nav-height: 3.5rem;
+  --bottom-nav-offset: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + 1rem);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-line: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-soft: var(--primary-soft);
+  /* 统一主色：保留现有 indigo 类名，但把主操作色锚定到 #4338CA */
+  --color-indigo-500: #6366f1;
+  --color-indigo-600: #4338ca;
+  --color-indigo-700: #3730a3;
+  --color-indigo-800: #312e81;
+  /* 圆角收敛到 6 / 8 / 10 / 12px */
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 0.75rem;
+  /* 阴影只用于浮层，内容区依靠边框组织 */
+  --shadow-2xs: 0 1px 0 rgb(15 23 42 / 0.03);
+  --shadow-xs: 0 1px 2px rgb(15 23 42 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.04);
+  --shadow-md: 0 4px 12px -2px rgb(15 23 42 / 0.08), 0 2px 4px -2px rgb(15 23 42 / 0.05);
+  --shadow-lg: 0 12px 28px -8px rgb(15 23 42 / 0.14), 0 4px 8px -4px rgb(15 23 42 / 0.06);
+  --shadow-xl: 0 16px 40px -12px rgb(15 23 42 / 0.2), 0 6px 12px -6px rgb(15 23 42 / 0.08);
+  --shadow-2xl: 0 24px 56px -16px rgb(15 23 42 / 0.28);
   --font-sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", "Menlo", "Consolas", monospace;
 }
@@ -28,7 +62,7 @@ html,
 body {
   overflow-x: hidden;
   max-width: 100%;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: calc(var(--header-height) + 1rem);
   scroll-padding-bottom: var(--bottom-nav-offset);
 }
 
@@ -41,13 +75,16 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 @media (min-width: 768px) {
   :root {
-    --bottom-nav-offset: 2rem;
+    --bottom-nav-offset: 1.5rem;
   }
 }
 
@@ -79,22 +116,261 @@ textarea:focus-visible,
 select:focus-visible,
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid #6366f1;
-  outline-offset: 1px;
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
-/* 通用表面卡片微动效 */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline-offset: 0;
+}
+
+button:not(:disabled):active,
+a[href]:active {
+  transform: translateY(0.5px);
+}
+
+::selection {
+  background: rgba(67, 56, 202, 0.14);
+}
+
+/* 内容表面：靠细边框分层，不使用大阴影 */
 .qa-card {
   background: var(--surface);
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  border-radius: 1rem;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  transition: border-color 150ms ease, background-color 150ms ease;
 }
 
 .qa-card-hover:hover {
-  border-color: rgba(165, 180, 252, 0.95);
-  box-shadow: 0 6px 20px -8px rgba(67, 56, 202, 0.14), 0 2px 6px -2px rgba(15, 23, 42, 0.05);
+  border-color: var(--border-strong);
+  background: #fcfdfe;
+}
+
+/* 列表容器：内部卡片自动变成以细线分隔的行 */
+.qa-list {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+.qa-list > .qa-card {
+  border: 0;
+  border-radius: 0;
+}
+.qa-list > * + * {
+  border-top: 1px solid var(--divider) !important;
+}
+.qa-list > .qa-card-hover:hover {
+  background: var(--surface-hover);
+}
+
+@layer components {
+  .ui-container {
+    margin-inline: auto;
+    width: 100%;
+    min-width: 0;
+    max-width: 72rem;
+    padding: 1.25rem 1rem 0;
+  }
+  @media (min-width: 640px) {
+    .ui-container {
+      padding: 1.75rem 1.5rem 0;
+    }
+  }
+
+  .ui-page-title {
+    font-size: 1.375rem;
+    line-height: 1.35;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    color: var(--foreground);
+  }
+
+  .ui-section-title {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+
+  .ui-btn {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    height: 2.25rem;
+    border-radius: 0.5rem;
+    padding-inline: 0.875rem;
+    border: 1px solid transparent;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+  }
+  .ui-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+  .ui-btn-sm {
+    height: 2rem;
+    padding-inline: 0.625rem;
+    font-size: 0.8125rem;
+  }
+  .ui-btn-primary {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.08);
+  }
+  .ui-btn-primary:not(:disabled):hover {
+    background: var(--primary-hover);
+  }
+  .ui-btn-secondary {
+    border-color: var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
+  }
+  .ui-btn-secondary:not(:disabled):hover {
+    border-color: var(--border-strong);
+    background: var(--surface-hover);
+    color: var(--foreground);
+  }
+  .ui-btn-ghost {
+    color: var(--muted);
+  }
+  .ui-btn-ghost:not(:disabled):hover {
+    background: #f1f5f9;
+    color: var(--foreground);
+  }
+  .ui-btn-danger {
+    border-color: var(--border);
+    background: var(--surface);
+    color: #be123c;
+  }
+  .ui-btn-danger:not(:disabled):hover {
+    border-color: #fecdd3;
+    background: #fff1f2;
+  }
+
+  .ui-input {
+    height: 2.5rem;
+    width: 100%;
+    min-width: 0;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding-inline: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--foreground);
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+  }
+  .ui-input::placeholder {
+    color: var(--subtle);
+  }
+  .ui-input:hover {
+    border-color: var(--border-strong);
+  }
+  .ui-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-ring);
+  }
+
+  /* 下划线式分段导航 */
+  .ui-tabs {
+    display: flex;
+    min-width: 0;
+    gap: 1.25rem;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: none;
+  }
+  .ui-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .ui-tab {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.375rem;
+    height: 2.5rem;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--muted);
+    transition: color 120ms ease, border-color 120ms ease;
+  }
+  .ui-tab:hover {
+    color: var(--foreground);
+  }
+  .ui-tab[aria-selected="true"] {
+    border-bottom-color: var(--primary);
+    color: var(--foreground);
+  }
+
+  /* 紧凑分段控件：用于排序等互斥切换 */
+  .ui-segment {
+    display: inline-flex;
+    border-radius: 0.5rem;
+    background: #eef1f5;
+    padding: 0.1875rem;
+  }
+  .ui-segment > button {
+    height: 1.75rem;
+    border-radius: 0.375rem;
+    padding-inline: 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--muted);
+    transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+  }
+  .ui-segment > button:hover {
+    color: var(--foreground);
+  }
+  .ui-segment > button[aria-pressed="true"] {
+    background: #fff;
+    color: var(--foreground);
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.08);
+  }
+
+  .ui-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    padding: 0.625rem 0.75rem;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+  .ui-notice-warning {
+    border-color: #fde68a;
+    background: var(--accent-amber-soft);
+    color: #78350f;
+  }
+  .ui-notice-danger {
+    border-color: #fecdd3;
+    background: #fff1f2;
+    color: #9f1239;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
 
 /* 隐藏横向滚动条但保持可滚动 */
@@ -108,8 +384,10 @@ a:focus-visible {
 
 /* Markdown 渲染（KaTeX 公式 + GFM） */
 .md-viewer {
-  line-height: 1.75;
+  font-size: 15px;
+  line-height: 1.8;
   word-break: break-word;
+  overflow-wrap: anywhere;
   color: #1e293b;
 }
 .md-viewer > :first-child {
@@ -119,20 +397,20 @@ a:focus-visible {
   margin-bottom: 0;
 }
 .md-viewer p {
-  margin: 0.6rem 0;
+  margin: 0.7rem 0;
 }
 .md-viewer h1,
 .md-viewer h2,
 .md-viewer h3,
 .md-viewer h4 {
   margin: 1.1rem 0 0.5rem;
-  font-weight: 650;
+  font-weight: 600;
   color: #0f172a;
   letter-spacing: -0.01em;
 }
-.md-viewer h1 { font-size: 1.35rem; }
-.md-viewer h2 { font-size: 1.18rem; }
-.md-viewer h3 { font-size: 1.05rem; }
+.md-viewer h1 { font-size: 1.25rem; }
+.md-viewer h2 { font-size: 1.125rem; }
+.md-viewer h3 { font-size: 1rem; }
 .md-viewer ul,
 .md-viewer ol {
   margin: 0.55rem 0;
@@ -153,41 +431,46 @@ a:focus-visible {
 }
 .md-viewer blockquote {
   margin: 0.85rem 0;
-  border-left: 3px solid #818cf8;
-  background: #f8fafc;
-  border-radius: 0 0.5rem 0.5rem 0;
-  padding: 0.5rem 0.85rem;
+  border-left: 2px solid #cbd5e1;
+  padding: 0.125rem 0 0.125rem 0.875rem;
   color: #475569;
 }
 .md-viewer pre {
   margin: 0.85rem 0;
   overflow-x: auto;
-  border-radius: 0.75rem;
-  background: #0f172a;
-  color: #e2e8f0;
-  padding: 0.9rem 1.05rem;
-  font-size: 0.85rem;
+  max-width: 100%;
+  border-radius: 0.5rem;
+  background: #f8fafc;
+  color: #1e293b;
+  padding: 0.875rem 1rem;
+  font-size: 0.8125rem;
   line-height: 1.6;
-  border: 1px solid #1e293b;
+  border: 1px solid var(--border);
+  -webkit-overflow-scrolling: touch;
 }
 .md-viewer code {
   font-family: var(--font-mono);
   font-size: 0.875em;
 }
+.md-viewer pre code.hljs,
+.md-viewer pre code {
+  background: transparent;
+  padding: 0;
+}
 .md-viewer :not(pre) > code {
-  border-radius: 0.35rem;
+  border-radius: 0.25rem;
   background: #f1f5f9;
-  border: 1px solid #e2e8f0;
-  padding: 0.1rem 0.35rem;
-  color: #be123c;
+  padding: 0.1rem 0.3rem;
+  color: #334155;
 }
 .md-viewer table {
-  width: 100%;
+  display: block;
+  width: max-content;
+  max-width: 100%;
   margin: 0.85rem 0;
   border-collapse: collapse;
-  font-size: 0.88rem;
-  border-radius: 0.5rem;
-  overflow: hidden;
+  font-size: 0.875rem;
+  overflow-x: auto;
 }
 .md-viewer th,
 .md-viewer td {
@@ -201,30 +484,35 @@ a:focus-visible {
   color: #334155;
 }
 .md-viewer tr:nth-child(even) td {
-  background: #fcfdff;
+  background: #fbfcfd;
 }
 .md-viewer .katex-display {
   margin: 0.9rem 0;
-  padding: 0.5rem 0.25rem;
+  max-width: 100%;
+  padding: 0.375rem 0.125rem;
   overflow-x: auto;
   overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+.md-viewer .katex {
+  font-size: 1.05em;
 }
 .md-viewer img {
-  border-radius: 0.65rem;
-  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
   margin: 0.5rem 0;
 }
 
 /* @uiw/react-md-editor 在 Tailwind preflight 下的补丁 */
 .w-md-editor {
-  border-radius: 0.85rem !important;
-  border: 1px solid #cbd5e1 !important;
+  border-radius: 0.625rem !important;
+  border: 1px solid var(--border-strong) !important;
   box-shadow: none !important;
   overflow: hidden !important;
 }
 .w-md-editor:focus-within {
-  border-color: #6366f1 !important;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12) !important;
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px var(--primary-ring) !important;
 }
 .w-md-editor-toolbar {
   background: #f8fafc !important;

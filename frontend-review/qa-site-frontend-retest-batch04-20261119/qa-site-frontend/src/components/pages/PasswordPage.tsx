@@ -35,7 +35,7 @@ function PasswordForm() {
         <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
           <LockIcon size={22} />
         </span>
-        <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">修改密码</h1>
+        <h1 className="mt-4 ui-page-title">修改密码</h1>
         <p className="mt-1 text-sm text-slate-500">新密码须为 8–64 位，包含字母和数字。</p>
 
         {user?.mustChangePassword && (
@@ -82,7 +82,7 @@ function PasswordForm() {
               placeholder="输入当前密码"
               value={oldPassword}
               onChange={(e) => setOldPassword(e.target.value)}
-              className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+              className="ui-input mt-1.5"
               aria-invalid={!!oldError}
             />
             {oldError && <p className="mt-1 text-xs text-rose-600">{oldError}</p>}
@@ -96,7 +96,7 @@ function PasswordForm() {
               placeholder="8–64 位，含字母和数字"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+              className="ui-input mt-1.5"
               aria-invalid={!!newError}
             />
             {newError && <p className="mt-1 text-xs text-rose-600">{newError}</p>}
@@ -110,19 +110,19 @@ function PasswordForm() {
               placeholder="再次输入新密码"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
-              className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+              className="ui-input mt-1.5"
             />
           </label>
 
           {error && (
-            <p className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
+            <p className="ui-notice ui-notice-danger">
               {error}
             </p>
           )}
           <button
             type="submit"
             disabled={pending}
-            className="h-11 w-full rounded-xl bg-indigo-600 text-sm font-medium text-white shadow-sm shadow-indigo-600/20 transition-colors hover:bg-indigo-700 disabled:opacity-50"
+            className="h-11 w-full rounded-xl bg-indigo-600 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:opacity-50"
           >
             {pending ? "提交中…" : "确认修改"}
           </button>

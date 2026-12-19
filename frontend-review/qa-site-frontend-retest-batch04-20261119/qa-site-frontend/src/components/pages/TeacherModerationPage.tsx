@@ -107,7 +107,7 @@ function Moderation() {
     content.questions.length + content.answers.length + content.comments.length === 0;
 
   return (
-    <div className="mx-auto w-full max-w-4xl min-w-0 px-4 py-6 sm:px-5">
+    <div className="mx-auto w-full max-w-4xl min-w-0 px-4 pt-5 sm:px-6 sm:pt-7">
       <Link
         href="/teacher"
         className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-medium text-slate-500 hover:bg-white hover:text-indigo-700"
@@ -118,7 +118,7 @@ function Moderation() {
 
       <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="flex items-center gap-2 ui-page-title">
             <ShieldIcon size={22} className="text-indigo-600" />
             内容治理
           </h1>
@@ -143,7 +143,7 @@ function Moderation() {
         </div>
       )}
       {error && (
-        <p className="mt-4 break-words rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <p className="ui-notice ui-notice-danger mt-4 break-words">
           {error}
         </p>
       )}

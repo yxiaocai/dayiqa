@@ -40,7 +40,6 @@ import {
   MessageSquareIcon,
   RotateCcwIcon,
   SearchIcon,
-  ShieldIcon,
   UsersIcon,
   XIcon,
 } from "@/components/Icons";
@@ -144,35 +143,30 @@ function AdminHome() {
   }, [activeTab, searchQ, courseId, classId, includeDeleted, searchPage]);
 
   return (
-    <div className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 sm:px-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-slate-900">
-            <ShieldIcon size={22} className="text-indigo-600" />
-            管理后台
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            全站汇总、未解决队列监控、全站内容检索、账号与课程管理。
-          </p>
+    <div className="ui-container">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="ui-page-title">管理后台</h1>
+          <p className="mt-1 text-[13px] text-slate-500">全站待处理问题与内容检索</p>
         </div>
-        <nav className="flex flex-wrap gap-2 text-sm">
+        <nav aria-label="后台管理" className="flex flex-wrap gap-1.5">
           <Link
             href="/admin/users"
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 font-medium text-slate-700 shadow-2xs transition-colors hover:border-indigo-200 hover:bg-indigo-50/50 hover:text-indigo-700"
+            className="ui-btn ui-btn-secondary"
           >
             <UsersIcon size={15} />
             用户管理
           </Link>
           <Link
             href="/admin/courses"
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 font-medium text-slate-700 shadow-2xs transition-colors hover:border-indigo-200 hover:bg-indigo-50/50 hover:text-indigo-700"
+            className="ui-btn ui-btn-secondary"
           >
             <BookOpenIcon size={15} />
             课程管理
           </Link>
           <Link
             href="/admin/content"
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 font-medium text-slate-700 shadow-2xs transition-colors hover:border-indigo-200 hover:bg-indigo-50/50 hover:text-indigo-700"
+            className="ui-btn ui-btn-secondary"
           >
             <RotateCcwIcon size={15} />
             内容恢复
@@ -181,57 +175,57 @@ function AdminHome() {
       </div>
 
       {error && (
-        <p className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <p className="ui-notice ui-notice-danger mt-4">
           {error}
         </p>
       )}
 
-      {/* 统计指标卡片 */}
+      {/* 全站概况：紧凑指标栏，不做数据大屏 */}
       {stats && (
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <dl className="qa-card mt-5 grid grid-cols-2 sm:grid-cols-4">
           {[
-            { label: "用户总数", value: stats.userCount, icon: <UsersIcon size={17} />, tone: "bg-indigo-50 text-indigo-600" },
-            { label: "课程总数", value: stats.courseCount, icon: <BookOpenIcon size={17} />, tone: "bg-sky-50 text-sky-600" },
-            { label: "问题总数", value: stats.questionCount, icon: <MessageSquareIcon size={17} />, tone: "bg-amber-50 text-amber-600" },
-            { label: "回答总数", value: stats.answerCount, icon: <CheckIcon size={17} />, tone: "bg-emerald-50 text-emerald-600" },
-          ].map((item) => (
-            <div key={item.label} className="qa-card p-4 sm:p-5">
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-medium text-slate-500">{item.label}</p>
-                <span className={cn("flex h-8 w-8 items-center justify-center rounded-xl", item.tone)}>
-                  {item.icon}
-                </span>
-              </div>
-              <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900">{item.value}</p>
+            { label: "用户", value: stats.userCount, icon: <UsersIcon size={14} /> },
+            { label: "课程", value: stats.courseCount, icon: <BookOpenIcon size={14} /> },
+            { label: "问题", value: stats.questionCount, icon: <MessageSquareIcon size={14} /> },
+            { label: "回答", value: stats.answerCount, icon: <CheckIcon size={14} /> },
+          ].map((item, i) => (
+            <div
+              key={item.label}
+              className={cn(
+                "flex items-baseline justify-between gap-3 border-[var(--divider)] px-4 py-3 sm:px-5",
+                i % 2 === 0 && "border-r",
+                i === 1 && "sm:border-r",
+                i < 2 && "border-b sm:border-b-0",
+              )}
+            >
+              <dt className="flex items-center gap-1.5 text-[13px] text-slate-500">
+                <span className="text-slate-400">{item.icon}</span>
+                {item.label}总数
+              </dt>
+              <dd className="text-xl font-semibold tabular-nums tracking-tight text-slate-900">{item.value}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       )}
 
       {/* 队列 / 全站检索 切换 */}
-      <div className="mt-7 inline-flex rounded-2xl border border-slate-200/80 bg-white p-1.5 shadow-2xs">
+      <div className="ui-tabs mt-6" role="tablist" aria-label="后台视图">
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === "queue"}
           onClick={() => setActiveTab("queue")}
-          className={cn(
-            "inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-sm font-medium transition-all",
-            activeTab === "queue"
-              ? "bg-indigo-600 text-white shadow-xs"
-              : "text-slate-600 hover:bg-slate-100",
-          )}
+          className="ui-tab"
         >
           <MessageSquareIcon size={15} />
           全站未解决队列
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === "search"}
           onClick={() => setActiveTab("search")}
-          className={cn(
-            "inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-sm font-medium transition-all",
-            activeTab === "search"
-              ? "bg-indigo-600 text-white shadow-xs"
-              : "text-slate-600 hover:bg-slate-100",
-          )}
+          className="ui-tab"
         >
           <SearchIcon size={15} />
           全站内容检索
@@ -239,8 +233,10 @@ function AdminHome() {
       </div>
 
       {/* 筛选面板 */}
-      <div className="qa-card mt-4 space-y-3.5 p-4 sm:p-5">
+      <div className="mt-4 space-y-3">
         <CourseSelector
+          compact
+          className="lg:max-w-[26rem]"
           courses={courses}
           classes={classes}
           courseId={courseId}
@@ -276,13 +272,14 @@ function AdminHome() {
               <div className="relative min-w-0 flex-1">
                 <SearchIcon
                   size={16}
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
                 />
                 <input
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   placeholder="全站搜索标题与正文（可见隐藏内容与作者真名）…"
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/50 pl-10 pr-10 text-sm focus:border-indigo-400 focus:bg-white"
+                  aria-label="全站检索关键词"
+                  className="ui-input pl-9 pr-9"
                 />
                 {searchInput && (
                   <button
@@ -303,7 +300,7 @@ function AdminHome() {
               <button
                 type="submit"
                 disabled={!searchInput.trim()}
-                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-5 text-sm font-medium text-white shadow-xs hover:bg-indigo-700 disabled:opacity-45"
+                className="ui-btn ui-btn-primary h-10"
               >
                 <SearchIcon size={15} />
                 检索
@@ -328,42 +325,50 @@ function AdminHome() {
 
       {/* 列表结果 */}
       {activeTab === "queue" ? (
-        <div className="mt-4 space-y-3">
+        <div className="mt-3">
           {queueLoading ? (
-            <>
+            <div className="qa-list" aria-busy="true">
               <QuestionCardSkeleton />
               <QuestionCardSkeleton />
-            </>
+            </div>
           ) : queue.length === 0 ? (
-            <div className="qa-card border-dashed px-6 py-14 text-center text-sm text-slate-500">
+            <div className="qa-card px-6 py-14 text-center text-sm text-slate-500">
               当前筛选下没有未解决问题。
             </div>
           ) : (
-            queue.map((q) => <QuestionCard key={q.id} question={q} />)
+            <div className="qa-list">
+              {queue.map((q) => (
+                <QuestionCard key={q.id} question={q} />
+              ))}
+            </div>
           )}
         </div>
       ) : (
         <div className="mt-4 space-y-3">
           {!searchQ ? (
-            <div className="qa-card border-dashed px-6 py-14 text-center text-sm text-slate-500">
+            <div className="qa-card px-6 py-14 text-center text-sm text-slate-500">
               输入关键词后点击「检索」，支持跨课程查找包含隐藏和软删的问题。
             </div>
           ) : searchLoading ? (
-            <>
+            <div className="qa-list" aria-busy="true">
               <QuestionCardSkeleton />
               <QuestionCardSkeleton />
-            </>
+            </div>
           ) : (
             <>
               <p className="text-xs font-medium text-slate-500">
                 关键词「{searchQ}」共匹配 {searchTotal} 条
               </p>
               {searchResults.length === 0 ? (
-                <div className="qa-card border-dashed px-6 py-14 text-center text-sm text-slate-500">
+                <div className="qa-card px-6 py-14 text-center text-sm text-slate-500">
                   没有匹配的内容。
                 </div>
               ) : (
-                searchResults.map((q) => <QuestionCard key={q.id} question={q} />)
+                <div className="qa-list">
+                  {searchResults.map((q) => (
+                    <QuestionCard key={q.id} question={q} />
+                  ))}
+                </div>
               )}
               {searchTotal > 20 && (
                 <div className="flex items-center justify-center gap-2 pt-2 text-sm">
@@ -481,7 +486,7 @@ function AdminUsers() {
   useEffect(() => { reload(); }, []);
 
   return (
-    <div className="mx-auto w-full max-w-5xl min-w-0 px-4 py-6 sm:px-5">
+    <div className="mx-auto w-full max-w-5xl min-w-0 px-4 pt-5 sm:px-6 sm:pt-7">
       <Link
         href="/admin"
         className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-medium text-slate-500 hover:bg-white hover:text-indigo-700"
@@ -489,11 +494,11 @@ function AdminUsers() {
         <ChevronLeftIcon size={15} />
         返回管理后台
       </Link>
-      <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">用户管理</h1>
+      <h1 className="mt-3 ui-page-title">用户管理</h1>
       <p className="mt-1 text-sm text-slate-500">搜索全站用户、开通老师或管理员账号、重置临时密码。</p>
 
       {error && (
-        <p className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <p className="ui-notice ui-notice-danger mt-4">
           {error}
         </p>
       )}
@@ -703,7 +708,7 @@ function AdminCourses() {
   }, []);
 
   return (
-    <div className="mx-auto w-full max-w-4xl min-w-0 px-4 py-6 sm:px-5">
+    <div className="mx-auto w-full max-w-4xl min-w-0 px-4 pt-5 sm:px-6 sm:pt-7">
       <Link
         href="/admin"
         className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-medium text-slate-500 hover:bg-white hover:text-indigo-700"
@@ -711,13 +716,13 @@ function AdminCourses() {
         <ChevronLeftIcon size={15} />
         返回管理后台
       </Link>
-      <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">全站课程</h1>
+      <h1 className="mt-3 ui-page-title">全站课程</h1>
       <p className="mt-1 text-sm text-slate-500">
         管理员后台开课须指定一位已有老师为课程负责人，管理员本人不能成为课内老师。
       </p>
 
       {error && (
-        <p className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <p className="ui-notice ui-notice-danger mt-4">
           {error}
         </p>
       )}
@@ -1026,7 +1031,7 @@ function AdminContent() {
     reload();
   }, []);
   return (
-    <div className="mx-auto w-full max-w-4xl min-w-0 px-4 py-6 sm:px-5">
+    <div className="mx-auto w-full max-w-4xl min-w-0 px-4 pt-5 sm:px-6 sm:pt-7">
       <Link
         href="/admin"
         className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-medium text-slate-500 hover:bg-white hover:text-indigo-700"
@@ -1034,16 +1039,16 @@ function AdminContent() {
         <ChevronLeftIcon size={15} />
         返回管理后台
       </Link>
-      <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">内容恢复</h1>
+      <h1 className="mt-3 ui-page-title">内容恢复</h1>
       <p className="mt-1 text-sm text-slate-500">恢复全站被隐藏或软删除的问题内容。</p>
       {error && (
-        <p className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <p className="ui-notice ui-notice-danger mt-4">
           {error}
         </p>
       )}
       <div className="mt-5 space-y-3">
         {items.length === 0 && (
-          <div className="qa-card border-dashed px-6 py-14 text-center text-sm text-slate-500">
+          <div className="qa-card px-6 py-14 text-center text-sm text-slate-500">
             没有已隐藏或已软删的问题。
           </div>
         )}

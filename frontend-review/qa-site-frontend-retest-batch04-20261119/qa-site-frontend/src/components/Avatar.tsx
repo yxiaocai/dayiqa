@@ -1,12 +1,13 @@
 import { cn, initials } from "@/lib/utils";
 
+// 低饱和的同色系头像底色，只用于区分人，不承担语义。
 const AVATAR_PALETTE = [
-  "bg-indigo-100 text-indigo-700 ring-indigo-200/70",
-  "bg-sky-100 text-sky-700 ring-sky-200/70",
-  "bg-emerald-100 text-emerald-700 ring-emerald-200/70",
-  "bg-violet-100 text-violet-700 ring-violet-200/70",
-  "bg-amber-100 text-amber-800 ring-amber-200/70",
-  "bg-rose-100 text-rose-700 ring-rose-200/70",
+  "bg-indigo-50 text-indigo-700",
+  "bg-slate-100 text-slate-700",
+  "bg-[#eef4f2] text-[#2f5d50]",
+  "bg-[#f3f0f7] text-[#4c3f68]",
+  "bg-[#f6f2ea] text-[#6b5326]",
+  "bg-[#eef2f7] text-[#334a66]",
 ];
 
 function colorFor(name?: string | null): string {
@@ -31,19 +32,20 @@ export function Avatar({
 }) {
   const dim =
     size === "sm"
-      ? "h-7 w-7 text-xs"
+      ? "h-6 w-6 text-[11px]"
       : size === "lg"
-        ? "h-12 w-12 text-lg"
-        : "h-9 w-9 text-sm";
+        ? "h-12 w-12 text-base"
+        : "h-8 w-8 text-[13px]";
 
+  // 头像旁总会显示姓名，头像本身对读屏软件隐藏，避免读成「小小李」。
   if (anonymous) {
     return (
       <span
+        aria-hidden="true"
         className={cn(
-          "inline-flex shrink-0 items-center justify-center rounded-full bg-slate-200/90 font-medium text-slate-600 ring-1 ring-inset ring-slate-300/60",
+          "inline-flex shrink-0 select-none items-center justify-center rounded-full bg-slate-100 font-medium text-slate-500",
           dim,
         )}
-        title="匿名同学"
       >
         匿
       </span>
@@ -54,15 +56,17 @@ export function Avatar({
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={src}
-        alt={name ?? "头像"}
-        className={cn("shrink-0 rounded-full object-cover ring-1 ring-slate-200", dim)}
+        alt=""
+        aria-hidden="true"
+        className={cn("shrink-0 rounded-full object-cover ring-1 ring-black/5", dim)}
       />
     );
   }
   return (
     <span
+      aria-hidden="true"
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full font-semibold ring-1 ring-inset",
+        "inline-flex shrink-0 select-none items-center justify-center rounded-full font-medium",
         colorFor(name),
         dim,
       )}

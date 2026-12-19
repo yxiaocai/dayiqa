@@ -162,103 +162,60 @@ export function HomePage() {
 
   const askHref = courseId && !archived && !draftCourse ? `/ask?courseId=${encodeURIComponent(courseId)}` : "/ask";
 
+  const resetFilters = () => {
+    clearSearch();
+    setTagId("");
+    setClassId("");
+  };
+
   return (
-    <div className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 sm:px-5">
-      {/* 顶部标题区 */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="ui-container">
+      {/* 页头：只保留标题、当前课程上下文与课程内提问入口 */}
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">课程问答广场</h1>
-            {selected && (
+          <h1 className="ui-page-title">{selected ? selected.name : "课程问答"}</h1>
+          {selected ? (
+            <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] text-slate-500">
               <span
                 className={cn(
-                  "rounded-full px-2.5 py-0.5 text-xs font-medium",
+                  "font-medium",
                   selected.status === "active"
-                    ? "bg-emerald-50 text-emerald-700"
+                    ? "text-emerald-700"
                     : selected.status === "archived"
-                      ? "bg-slate-200 text-slate-700"
-                      : "bg-amber-50 text-amber-700",
+                      ? "text-slate-500"
+                      : "text-amber-700",
                 )}
               >
                 {STATUS_LABEL[selected.status]}
               </span>
-            )}
-          </div>
-          <p className="mt-1 text-sm text-slate-500">
-            按课程、班级与标签快速定位，支持 Markdown 代码与 LaTeX 公式检索。
-          </p>
+              {selected.term && <span>· {selected.term}</span>}
+              {typeof selected.questionCount === "number" && <span>· {selected.questionCount} 个问题</span>}
+              {selected.description && (
+                <span className="hidden max-w-xl truncate md:inline">· {selected.description}</span>
+              )}
+            </p>
+          ) : (
+            <p className="mt-1 text-[13px] text-slate-500">你所在课程的全部问题</p>
+          )}
         </div>
 
-        {user && user.role !== "admin" && !archived && !draftCourse && (
-          <Link
-            href={askHref}
-            className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-sm font-medium text-white shadow-sm shadow-indigo-600/20 transition-all hover:bg-indigo-700"
-          >
-            <PlusIcon size={17} />
-            我要提问
+        {user && user.role !== "admin" && selected && !archived && !draftCourse && (
+          <Link href={askHref} className="ui-btn ui-btn-secondary">
+            <PlusIcon size={15} />
+            在本课程提问
           </Link>
         )}
       </div>
 
-      {/* 课程概览条（选中课程且有简介时） */}
-      {selected && (selected.description || selected.term) && (
-        <div className="mt-4 flex flex-col gap-1.5 rounded-2xl border border-indigo-100/90 bg-gradient-to-r from-indigo-50/75 via-white to-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900">
-              <BookOpenIcon size={15} className="shrink-0 text-indigo-600" />
-              <span className="truncate">{selected.name}</span>
-              {selected.term && (
-                <span className="rounded-md bg-white px-2 py-0.5 text-xs font-normal text-slate-500 ring-1 ring-slate-200/80">
-                  {selected.term}
-                </span>
-              )}
-            </div>
-            {selected.description && (
-              <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600">
-                {selected.description}
-              </p>
-            )}
-          </div>
-          {typeof selected.questionCount === "number" && (
-            <div className="shrink-0 text-xs text-slate-500">
-              共 <span className="font-semibold text-slate-800">{selected.questionCount}</span> 个问题
-            </div>
-          )}
-        </div>
+      {(archived || draftCourse) && (
+        <div className="mt-4">{archived ? <ArchivedNotice /> : <DraftNotice />}</div>
       )}
 
-      {archived && (
-        <div className="mt-4">
-          <ArchivedNotice />
-        </div>
-      )}
-      {draftCourse && (
-        <div className="mt-4">
-          <DraftNotice />
-        </div>
-      )}
-
-      {/* 筛选与搜索面板 */}
-      <div className="qa-card mt-5 space-y-3.5 p-4 sm:p-5">
-        <CourseSelector
-          courses={courses}
-          classes={classes}
-          courseId={courseId}
-          classId={classId}
-          onCourseChange={(id) => {
-            setCourseId(id);
-            setClassId("");
-            setTagId("");
-            setPage(1);
-          }}
-          onClassChange={(id) => {
-            setClassId(id);
-            setPage(1);
-          }}
-        />
-
+      {/* 工具栏：搜索 + 课程 / 班级筛选 */}
+      <div className="mt-5 flex flex-col gap-2 lg:flex-row lg:items-start">
         <form
-          className="flex flex-col gap-2 sm:flex-row"
+          role="search"
+          className="flex min-w-0 flex-1 gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             if (!keyword.trim()) {
@@ -274,141 +231,136 @@ export function HomePage() {
         >
           <div className="relative min-w-0 flex-1">
             <SearchIcon
-              size={16}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+              size={15}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
             />
             <input
+              type="search"
               value={keyword}
+              aria-label="搜索问题"
+              aria-describedby={searchHint ? "search-hint" : undefined}
               onChange={(e) => {
                 setKeyword(e.target.value);
                 if (searchHint && e.target.value.trim()) setSearchHint(false);
               }}
               placeholder="搜索问题标题或正文关键词…"
-              className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/50 pl-10 pr-10 text-sm text-slate-900 transition-colors focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100"
+              className="ui-input pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden"
             />
             {(keyword || appliedQ) && (
               <button
                 type="button"
                 aria-label="清除搜索"
                 onClick={clearSearch}
-                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-600"
               >
-                <XIcon size={15} />
+                <XIcon size={14} />
               </button>
             )}
           </div>
-          <button
-            type="submit"
-            className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-5 text-sm font-medium text-slate-700 shadow-2xs transition-colors hover:border-indigo-200 hover:bg-indigo-50/40 hover:text-indigo-700"
-          >
-            <SearchIcon size={15} />
+          <button type="submit" className="ui-btn ui-btn-secondary h-10">
             搜索
           </button>
         </form>
 
-        {searchHint && (
-          <p className="text-xs font-medium text-amber-700">请输入关键词后再搜索</p>
-        )}
+        <CourseSelector
+          compact
+          className="lg:w-[26rem] lg:flex-none"
+          courses={courses}
+          classes={classes}
+          courseId={courseId}
+          classId={classId}
+          onCourseChange={(id) => {
+            setCourseId(id);
+            setClassId("");
+            setTagId("");
+            setPage(1);
+          }}
+          onClassChange={(id) => {
+            setClassId(id);
+            setPage(1);
+          }}
+        />
+      </div>
 
-        {/* 标签筛选（选中课程且该课程有标签时） */}
-        {tags.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-            <span className="inline-flex items-center gap-1 text-xs text-slate-400">
-              <TagIcon size={12} />
-              标签：
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                setTagId("");
-                setPage(1);
-              }}
-              className={cn(
-                "inline-flex h-8 items-center rounded-lg px-2.5 text-xs font-medium transition-colors",
-                !tagId
-                  ? "bg-indigo-600 text-white"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200/70",
-              )}
-            >
-              全部
-            </button>
-            {tags.map((t) => (
+      {searchHint && (
+        <p id="search-hint" role="alert" className="mt-2 text-xs font-medium text-amber-700">
+          请输入关键词后再搜索
+        </p>
+      )}
+
+      {/* 标签：轻量文字过滤，窄屏横向滚动 */}
+      {tags.length > 0 && (
+        <div className="no-scrollbar -mx-4 mt-3 flex items-center gap-1 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+          <TagIcon size={13} className="mr-1 shrink-0 text-slate-400" />
+          {[{ id: "", name: "全部", questionCount: undefined as number | undefined }, ...tags].map((t) => {
+            const active = tagId === t.id;
+            return (
               <button
-                key={t.id}
+                key={t.id || "all"}
                 type="button"
+                aria-pressed={active}
                 onClick={() => {
-                  setTagId((prev) => (prev === t.id ? "" : t.id));
+                  setTagId(t.id && tagId === t.id ? "" : t.id);
                   setPage(1);
                 }}
                 className={cn(
-                  "inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-medium transition-colors",
-                  tagId === t.id
-                    ? "bg-indigo-600 text-white"
-                    : "bg-indigo-50/70 text-indigo-700 hover:bg-indigo-100/80",
+                  "inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-[13px] transition-colors",
+                  active
+                    ? "bg-slate-900 font-medium text-white"
+                    : "text-slate-600 hover:bg-slate-200/60 hover:text-slate-900",
                 )}
               >
-                <span>#{t.name}</span>
+                {t.id ? `#${t.name}` : t.name}
                 {typeof t.questionCount === "number" && (
-                  <span className={tagId === t.id ? "text-indigo-200" : "text-indigo-400"}>
+                  <span className={cn("tabular-nums", active ? "text-slate-300" : "text-slate-400")}>
                     {t.questionCount}
                   </span>
                 )}
               </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* 排序 / 搜索状态 与 结果数 */}
+      <div className="mt-4 flex min-h-8 flex-wrap items-center justify-between gap-2">
+        {!appliedQ ? (
+          <div className="ui-segment" role="group" aria-label="排序">
+            {SORTS.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                aria-pressed={sort === s.id}
+                onClick={() => {
+                  setSort(s.id);
+                  setPage(1);
+                }}
+              >
+                {s.label}
+              </button>
             ))}
           </div>
+        ) : (
+          <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-slate-600">
+            <span className="min-w-0 truncate">
+              搜索「<strong className="font-semibold text-slate-900">{appliedQ}</strong>」
+            </span>
+            <button type="button" onClick={clearSearch} className="ui-btn ui-btn-ghost ui-btn-sm">
+              退出搜索
+            </button>
+          </div>
         )}
-
-        {/* 排序切换 & 统计栏 */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-          {!appliedQ ? (
-            <div className="inline-flex rounded-xl bg-slate-100/90 p-1">
-              {SORTS.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => {
-                    setSort(s.id);
-                    setPage(1);
-                  }}
-                  className={cn(
-                    "inline-flex h-9 min-w-[4.25rem] items-center justify-center rounded-lg px-3 text-sm font-medium transition-all",
-                    sort === s.id
-                      ? "bg-white text-indigo-700 shadow-xs"
-                      : "text-slate-600 hover:text-slate-900",
-                  )}
-                >
-                  {s.label}
-                </button>
-              ))}
-            </div>
-          ) : (
-            <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
-              <span>
-                搜索「<strong className="font-semibold text-slate-900">{appliedQ}</strong>」
-              </span>
-              <button
-                type="button"
-                onClick={clearSearch}
-                className="inline-flex h-8 items-center rounded-lg bg-slate-100 px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-200/80"
-              >
-                退出搜索
-              </button>
-            </div>
-          )}
-          <span className="text-xs font-medium text-slate-400">共 {total} 条</span>
-        </div>
+        <span className="text-xs tabular-nums text-slate-400" aria-live="polite">
+          {loading ? "加载中…" : `共 ${total} 个问题`}
+        </span>
       </div>
 
       {/* 问题列表 */}
-      <div className="mt-4 space-y-3">
-        {error && (
-          <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-            {error}
-          </p>
-        )}
+      <div className="mt-2.5 space-y-3">
+        {error && <p className="ui-notice ui-notice-danger">{error}</p>}
 
         {loading && (
-          <div className="space-y-3">
+          <div className="qa-list" aria-busy="true">
             <QuestionCardSkeleton />
             <QuestionCardSkeleton />
             <QuestionCardSkeleton />
@@ -416,48 +368,29 @@ export function HomePage() {
         )}
 
         {!loading && questions.length === 0 && (
-          <div className="qa-card flex flex-col items-center justify-center border-dashed px-6 py-16 text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
-              <BookOpenIcon size={24} />
-            </span>
-            <p className="mt-3 text-sm font-medium text-slate-700">{emptyHint}</p>
-            <div className="mt-4 flex flex-wrap justify-center gap-2.5">
+          <div className="qa-card flex flex-col items-center px-6 py-14 text-center">
+            <BookOpenIcon size={22} className="text-slate-300" />
+            <p className="mt-3 max-w-sm text-sm text-slate-600">{emptyHint}</p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
               {!user ? (
-                <Link
-                  href="/login"
-                  className="inline-flex h-11 items-center rounded-xl bg-indigo-600 px-5 text-sm font-medium text-white shadow-xs hover:bg-indigo-700"
-                >
+                <Link href="/login" className="ui-btn ui-btn-primary">
                   去登录
                 </Link>
               ) : (
                 <>
                   {(appliedQ || tagId || classId) && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        clearSearch();
-                        setTagId("");
-                        setClassId("");
-                      }}
-                      className="inline-flex h-11 items-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
-                    >
+                    <button type="button" onClick={resetFilters} className="ui-btn ui-btn-secondary">
                       重置筛选
                     </button>
                   )}
                   {user.role !== "admin" && !archived && !draftCourse && courses.length > 0 && (
-                    <Link
-                      href={askHref}
-                      className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-sm font-medium text-white hover:bg-indigo-700"
-                    >
-                      <PlusIcon size={16} />
+                    <Link href={askHref} className="ui-btn ui-btn-primary">
+                      <PlusIcon size={15} />
                       提一个问题
                     </Link>
                   )}
                   {user.role === "student" && courses.length === 0 && (
-                    <Link
-                      href="/join"
-                      className="inline-flex h-11 items-center rounded-xl bg-indigo-600 px-4 text-sm font-medium text-white hover:bg-indigo-700"
-                    >
+                    <Link href="/join" className="ui-btn ui-btn-primary">
                       用邀请码加入课程
                     </Link>
                   )}
@@ -467,32 +400,38 @@ export function HomePage() {
           </div>
         )}
 
-        {!loading && questions.map((q) => <QuestionCard key={q.id} question={q} />)}
+        {!loading && questions.length > 0 && (
+          <div className="qa-list">
+            {questions.map((q) => (
+              <QuestionCard key={q.id} question={q} />
+            ))}
+          </div>
+        )}
 
         {total > 20 && (
-          <div className="flex items-center justify-center gap-2 pt-3 text-sm">
+          <nav aria-label="分页" className="flex items-center justify-center gap-2 pt-2 text-sm">
             <button
               type="button"
-              className="inline-flex h-10 items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45"
+              className="ui-btn ui-btn-secondary"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
             >
               <ChevronLeftIcon size={15} />
               上一页
             </button>
-            <span className="px-2 text-xs font-medium text-slate-500">
+            <span className="px-2 text-xs tabular-nums text-slate-500">
               第 {page} / {Math.max(1, Math.ceil(total / 20))} 页
             </span>
             <button
               type="button"
-              className="inline-flex h-10 items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45"
+              className="ui-btn ui-btn-secondary"
               disabled={page >= Math.ceil(total / 20)}
               onClick={() => setPage((p) => p + 1)}
             >
               下一页
               <ChevronRightIcon size={15} />
             </button>
-          </div>
+          </nav>
         )}
       </div>
     </div>
