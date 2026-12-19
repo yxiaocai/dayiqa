@@ -2,6 +2,7 @@
 
 import { useCallback, useId, useRef, useState } from "react";
 import { uploadImage } from "@/lib/api";
+import { ImageIcon } from "@/components/Icons";
 import { cn } from "@/lib/utils";
 
 const ACCEPT = "image/jpeg,image/png,image/webp,image/gif";
@@ -56,13 +57,16 @@ export function ImageUploader({
           void handleFiles(e.dataTransfer.files);
         }}
         className={cn(
-          "flex cursor-pointer items-center justify-center rounded-lg border border-dashed text-sm transition",
-          compact ? "h-9 gap-2 px-3" : "h-24 flex-col gap-1 px-4",
-          dragOver ? "border-indigo-400 bg-indigo-50" : "border-slate-300 bg-slate-50 hover:bg-slate-100",
+          "flex cursor-pointer items-center justify-center rounded-xl border border-dashed text-sm transition-colors",
+          compact ? "h-9 gap-1.5 px-3 text-xs font-medium" : "h-24 flex-col gap-1 px-4",
+          dragOver
+            ? "border-indigo-400 bg-indigo-50 text-indigo-700"
+            : "border-slate-300 bg-slate-50/70 text-slate-600 hover:border-indigo-300 hover:bg-indigo-50/40 hover:text-indigo-700",
           disabled && "cursor-not-allowed opacity-60",
         )}
       >
-        <span className="text-slate-600">
+        <span className="inline-flex items-center gap-1.5">
+          <ImageIcon size={compact ? 14 : 18} className="shrink-0 text-indigo-500" />
           {pending ? "上传中…" : compact ? "插入图片" : "拖拽、粘贴或点击上传图片"}
         </span>
         {!compact && <span className="text-xs text-slate-400">JPG / PNG / WebP / GIF，单张不超过 5 MB</span>}

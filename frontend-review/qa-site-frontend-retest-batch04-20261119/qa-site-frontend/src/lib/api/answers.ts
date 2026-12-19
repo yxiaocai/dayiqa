@@ -40,6 +40,15 @@ export async function restoreAnswer(id: string) {
   return apiFetch<Answer>(`/answers/${id}/restore`, { method: "POST" });
 }
 
+/** PATCH /answers/:id：作者编辑回答；已采纳 403 ANSWER_LOCKED；归档 409 */
+export async function updateAnswer(id: string, body: string) {
+  if (USE_MOCK) return withAuthRetry(() => mockAnswers.update(requireUser(), id, body));
+  return apiFetch<Answer>(`/answers/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ body }),
+  });
+}
+
 /** DELETE /answers/:id：作者未采纳可软删；已采纳作者 403 ANSWER_LOCKED；本课老师软删，已采纳则先取消采纳 */
 export async function deleteAnswer(id: string) {
   if (USE_MOCK) return withAuthRetry(() => mockAnswers.remove(requireUser(), id));
