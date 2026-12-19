@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+
+cd "$(dirname "$0")/../../frontend-review/qa-site-frontend-retest-batch04-20261119/qa-site-frontend"
+exec node ./node_modules/next/dist/bin/next dev --hostname 0.0.0.0 --port "$PORT"

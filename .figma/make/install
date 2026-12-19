@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+
+cd "$(dirname "$0")/../../frontend-review/qa-site-frontend-retest-batch04-20261119/qa-site-frontend"
+exec npm ci
