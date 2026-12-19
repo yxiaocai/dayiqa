@@ -22,3 +22,8 @@ export async function markAllNotificationsRead() {
   if (USE_MOCK) return withAuthRetry(() => mockNotifications.markAll(requireUser()));
   return apiFetch<{ updated: number }>("/notifications/read-all", { method: "POST" });
 }
+
+export async function deleteNotification(id: string) {
+  if (USE_MOCK) return withAuthRetry(() => mockNotifications.remove(requireUser(), id));
+  return apiFetch<null>(`/notifications/${id}`, { method: "DELETE" });
+}

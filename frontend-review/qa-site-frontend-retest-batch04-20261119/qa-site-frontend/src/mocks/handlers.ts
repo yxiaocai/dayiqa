@@ -928,6 +928,35 @@ export const mockAnswers = {
     return ok({ acceptedAnswerId: q.acceptedAnswerId ?? null, status: q.status });
   },
 
+  /** PATCH /answers/:id：作者编辑回答；已采纳 403 ANSWER_LOCKED；归档 409 */
+  update(user: User, answerId: string, body: string): ApiSuccess<Answer> {
+    const a = db.answers.find((x) => x.id === answerId);
+    if (!a || a.deletedAt) throw new MockApiError(404, "NOT_FOUND", "回答不存在");
+    const q = getQuestion(a.questionId);
+    if (!q) throw new MockApiError(404, "NOT_FOUND", "回答不存在");
+    assertQuestionAccess(user, q, "write");
+    assertCourseNotArchived(q.courseId);
+    assertQuestionAllowsNewContent(q);
+    if (a.author?.id !== user.id) throw new MockApiError(403, "FORBIDDEN", "只能编辑自己的回答");
+    if (a.isAccepted || q.acceptedAnswerId === a.id) {
+      throw new MockApiError(403, "ANSWER_LOCKED", "已被采纳的回答已锁定，须先取消采纳后再编辑或删除");
+    }
+    if (!body.trim() && !hasRichContent(body ?? "")) {
+      throw new MockApiError(400, "VALIDATION_ERROR", "回答不能为空", [
+        { field: "body", message: "回答不能为空" },
+      ]);
+    }
+    assertMarkdownContent(body ?? "");
+    a.body = body;
+    a.updatedAt = new Date().toISOString();
+    return ok({
+      ...a,
+      attachments: attachmentsFromMarkdown(a.body),
+      voted: !!db.votes.answers[a.id]?.has(user.id),
+      isAccepted: q.acceptedAnswerId === a.id,
+    });
+  },
+
   /** DELETE /answers/:id 软删（api.md §7）；作者未采纳可删，已采纳 403 ANSWER_LOCKED；本课老师可软删，已采纳则先取消并补发 acceptance_revoked */
   remove(user: User, answerId: string) {
     const a = db.answers.find((x) => x.id === answerId);
@@ -1036,6 +1065,43 @@ export const mockComments = {
     syncCounts(host.id);
     emitCommentNotifications(user, host, comment);
     return ok({ ...comment, hiddenAt: null, deletedAt: null });
+  },
+  update(user: User, commentId: string, body: string): ApiSuccess<Comment> {
+    const c = db.comments.find((x) => x.id === commentId);
+    if (!c || c.deletedAt) throw new MockApiError(404, "NOT_FOUND", "追问不存在");
+    const host = getQuestion(c.questionId ?? "");
+    if (!host) throw new MockApiError(404, "NOT_FOUND", "问题不存在");
+    assertQuestionAccess(user, host, "write");
+    assertCourseNotArchived(host.courseId);
+    assertQuestionAllowsNewContent(host);
+    if (c.author?.id !== user.id) throw new MockApiError(403, "FORBIDDEN", "只能编辑自己的追问");
+    if (!body.trim()) throw new MockApiError(400, "VALIDATION_ERROR", "追问不能为空");
+    assertMarkdownContent(body);
+    c.body = body.trim();
+    c.updatedAt = new Date().toISOString();
+    return ok({
+      ...c,
+      attachments: attachmentsFromMarkdown(c.body),
+      hiddenAt: c.hiddenAt ?? null,
+      deletedAt: c.deletedAt ?? null,
+    });
+  },
+  remove(user: User, commentId: string) {
+    const c = db.comments.find((x) => x.id === commentId);
+    if (!c) throw new MockApiError(404, "NOT_FOUND", "追问不存在");
+    const host = getQuestion(c.questionId ?? "");
+    if (!host) throw new MockApiError(404, "NOT_FOUND", "问题不存在");
+    assertQuestionAccess(user, host, "write");
+    assertCourseNotArchived(host.courseId);
+    const teaching = isCourseTeacher(user.id, host.courseId);
+    const isAuthor = c.author?.id === user.id;
+    if (!courseMyRole(user.id, host.courseId)) throw new MockApiError(404, "NOT_FOUND", "追问不存在");
+    if (!teaching && !isAuthor) throw new MockApiError(403, "FORBIDDEN", "无权删除该追问");
+    if (!c.deletedAt) {
+      c.deletedAt = new Date().toISOString();
+      syncCounts(host.id);
+    }
+    return ok(null);
   },
 };
 
@@ -1347,6 +1413,13 @@ export const mockNotifications = {
       }
     }
     return ok({ updated });
+  },
+  remove(user: User, id: string) {
+    const idx = db.notifications.findIndex((x) => x.id === id && db.recipients[x.id] === user.id);
+    if (idx < 0) throw new MockApiError(404, "NOT_FOUND", "通知不存在");
+    db.notifications.splice(idx, 1);
+    delete db.recipients[id];
+    return ok(null);
   },
 };
 

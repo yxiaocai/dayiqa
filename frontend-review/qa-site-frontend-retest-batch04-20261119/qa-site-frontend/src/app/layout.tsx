@@ -21,8 +21,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Providers>
           <PasswordGate>
             <Navbar />
-            <main className="min-w-0 flex-1 px-0 pb-24 md:pb-8">{children}</main>
-            <footer className="border-t border-slate-200 px-3 pb-24 pt-4 text-center text-xs text-slate-400 md:pb-4">
+            <main className="min-w-0 flex-1 px-0 pb-6 md:pb-10">{children}</main>
+            <footer className="border-t border-slate-200/80 bg-white/60 px-4 pb-[calc(5.25rem+env(safe-area-inset-bottom))] pt-5 text-center text-xs text-slate-400 md:pb-5">
               {`师生答疑网站前端 v${APP_VERSION}${USE_MOCK ? " · 当前使用 Mock 数据" : ""}`}
             </footer>
             <BottomNav />

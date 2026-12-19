@@ -10,9 +10,19 @@ import { CourseSelector } from "@/components/CourseSelector";
 import { DraftBanner } from "@/components/DraftBanner";
 import { MarkdownEditor } from "@/components/MarkdownEditor";
 import { RoleGuard } from "@/components/RoleGuard";
+import { DetailPageSkeleton } from "@/components/Skeleton";
+import { AlertTriangleIcon, ChevronLeftIcon } from "@/components/Icons";
 import { useAuth } from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
 import { useDraftAutosave } from "@/hooks/useDraftAutosave";
-import { errorMessage, hasRichContent, isArchivedCourse, rejectExternalImages, titleLength } from "@/lib/utils";
+import {
+  cn,
+  errorMessage,
+  hasRichContent,
+  isArchivedCourse,
+  rejectExternalImages,
+  titleLength,
+} from "@/lib/utils";
 
 export function EditQuestionPage() {
   return (
@@ -26,6 +36,7 @@ function EditForm() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
   const router = useRouter();
+  const toast = useToast();
   const [question, setQuestion] = useState<Question | null>(null);
   const [course, setCourse] = useState<Course | null>(null);
   const [classes, setClasses] = useState<ClassGroup[]>([]);
@@ -36,7 +47,11 @@ function EditForm() {
   const [pending, setPending] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  const draft = useDraftAutosave(user?.id, `edit:${id}`, { title, body, classId: classId || null });
+  const draft = useDraftAutosave(user?.id, `edit:${id}`, {
+    title,
+    body,
+    classId: classId || null,
+  });
 
   useEffect(() => {
     void getQuestion(id)
@@ -47,20 +62,29 @@ function EditForm() {
         setClassId(res.data.classId ?? "");
         return Promise.all([
           listClasses(res.data.courseId).then((c) => setClasses(c.data)),
-          getCourse(res.data.courseId).then((c) => setCourse(c.data)).catch(() => setCourse(null)),
+          getCourse(res.data.courseId)
+            .then((c) => setCourse(c.data))
+            .catch(() => setCourse(null)),
         ]);
       })
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoading(false));
   }, [id]);
 
-  if (loading) return <p className="px-4 py-16 text-sm text-slate-400">加载中…</p>;
+  if (loading) return <DetailPageSkeleton />;
   if (!question) {
     return (
-      <div className="mx-auto max-w-md px-4 py-16 text-center text-sm text-slate-500">
-        {error ?? "无法编辑该问题"}
-        <div className="mt-4">
-          <Link href="/" className="text-indigo-600">返回</Link>
+      <div className="mx-auto max-w-md px-4 py-16 text-center">
+        <div className="qa-card p-8 text-sm text-slate-500">
+          <p>{error ?? "无法编辑该问题"}</p>
+          <div className="mt-4">
+            <Link
+              href="/"
+              className="inline-flex h-10 items-center rounded-xl bg-indigo-600 px-4 text-sm font-medium text-white hover:bg-indigo-700"
+            >
+              返回列表
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -68,30 +92,44 @@ function EditForm() {
 
   const cautious = question.answerCount > 0;
   const archived = isArchivedCourse(course);
+  const len = titleLength(title);
 
   if (archived) {
     return (
-      <div className="mx-auto w-full max-w-3xl min-w-0 px-4 py-6">
-        <Link href={`/q/${question.id}`} className="inline-flex h-11 items-center text-xs text-slate-500">
-          ← 返回问题
+      <div className="mx-auto w-full max-w-3xl min-w-0 px-4 py-6 sm:px-5">
+        <Link
+          href={`/q/${question.id}`}
+          className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-medium text-slate-500 hover:bg-white hover:text-indigo-700"
+        >
+          <ChevronLeftIcon size={15} />
+          返回问题
         </Link>
-        <h1 className="mt-3 text-2xl font-semibold text-slate-900">编辑问题</h1>
-        <div className="mt-4"><ArchivedNotice /></div>
+        <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">编辑问题</h1>
+        <div className="mt-4">
+          <ArchivedNotice />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl min-w-0 px-4 py-6">
-      <Link href={`/q/${question.id}`} className="inline-flex h-11 items-center text-xs text-slate-500">
-        ← 返回问题
+    <div className="mx-auto w-full max-w-3xl min-w-0 px-4 py-6 sm:px-5">
+      <Link
+        href={`/q/${question.id}`}
+        className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-medium text-slate-500 hover:bg-white hover:text-indigo-700"
+      >
+        <ChevronLeftIcon size={15} />
+        返回问题
       </Link>
-      <h1 className="mt-3 text-2xl font-semibold text-slate-900">编辑问题</h1>
+      <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">编辑问题</h1>
+
       {cautious && (
-        <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-          已有回答，请谨慎修改
-        </p>
+        <div className="mt-3 flex items-center gap-2 rounded-xl border border-amber-200/90 bg-amber-50/90 px-3.5 py-2.5 text-sm text-amber-900">
+          <AlertTriangleIcon size={16} className="shrink-0 text-amber-600" />
+          <span>已有回答，请谨慎修改，以免影响已有解答的上下文。</span>
+        </div>
       )}
+
       {draft.pending && (
         <div className="mt-3">
           <DraftBanner
@@ -107,8 +145,9 @@ function EditForm() {
           />
         </div>
       )}
+
       <form
-        className="mt-6 space-y-5"
+        className="qa-card mt-5 space-y-5 p-4 sm:p-6"
         onSubmit={async (e) => {
           e.preventDefault();
           setError(null);
@@ -129,6 +168,7 @@ function EditForm() {
           try {
             await updateQuestion(question.id, { title, body, classId: classId || null });
             draft.clear();
+            toast.success("问题修改已保存");
             router.push(`/q/${question.id}`);
           } catch (err) {
             setError(errorMessage(err));
@@ -138,16 +178,32 @@ function EditForm() {
         }}
       >
         <label className="block text-xs font-medium text-slate-600">
-          标题
+          <div className="flex items-center justify-between">
+            <span>标题</span>
+            <span className={cn("text-[11px]", len < 5 ? "text-amber-600" : "text-slate-400")}>
+              {len}/80
+            </span>
+          </div>
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             maxLength={80}
-            className="mt-1 h-11 w-full rounded-lg border border-slate-300 px-3 text-sm"
+            className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
           />
         </label>
+
         <CourseSelector
-          courses={[{ id: question.courseId, name: question.courseName ?? "课程", description: null, term: null, status: "active", myRole: "student", createdAt: question.createdAt }]}
+          courses={[
+            {
+              id: question.courseId,
+              name: question.courseName ?? "课程",
+              description: null,
+              term: null,
+              status: "active",
+              myRole: "student",
+              createdAt: question.createdAt,
+            },
+          ]}
           classes={classes}
           courseId={question.courseId}
           classId={classId}
@@ -155,11 +211,33 @@ function EditForm() {
           onClassChange={setClassId}
           allowAll={false}
         />
-        <MarkdownEditor value={body} onChange={setBody} height={380} />
-        {error && <p className="break-words rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
-        <button type="submit" disabled={pending} className="h-11 rounded-lg bg-indigo-600 px-5 text-sm font-medium text-white disabled:opacity-50">
-          {pending ? "保存中…" : "保存修改"}
-        </button>
+
+        <div>
+          <p className="mb-2 text-xs font-medium text-slate-600">正文</p>
+          <MarkdownEditor value={body} onChange={setBody} height={360} />
+        </div>
+
+        {error && (
+          <p className="break-words rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
+            {error}
+          </p>
+        )}
+
+        <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 pt-4">
+          <Link
+            href={`/q/${question.id}`}
+            className="inline-flex h-11 items-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-600 hover:bg-slate-50"
+          >
+            取消
+          </Link>
+          <button
+            type="submit"
+            disabled={pending}
+            className="inline-flex h-11 items-center rounded-xl bg-indigo-600 px-6 text-sm font-medium text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-700 disabled:opacity-50"
+          >
+            {pending ? "保存中…" : "保存修改"}
+          </button>
+        </div>
       </form>
     </div>
   );

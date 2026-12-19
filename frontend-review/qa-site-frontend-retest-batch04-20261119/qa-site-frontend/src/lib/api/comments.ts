@@ -31,6 +31,21 @@ export async function createComment(input: {
   });
 }
 
+/** PATCH /comments/:id：作者编辑追问；归档/关闭 409 */
+export async function updateComment(id: string, body: string) {
+  if (USE_MOCK) return withAuthRetry(() => mockComments.update(requireUser(), id, body));
+  return apiFetch<Comment>(`/comments/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ body }),
+  });
+}
+
+/** DELETE /comments/:id：作者或本课老师软删追问；归档 409 */
+export async function deleteComment(id: string) {
+  if (USE_MOCK) return withAuthRetry(() => mockComments.remove(requireUser(), id));
+  return apiFetch<null>(`/comments/${id}`, { method: "DELETE" });
+}
+
 /** POST /comments/:id/hide | unhide（规则 v1.0.7 第 6 条；本课老师；归档 409） */
 export async function hideComment(id: string, hidden: boolean) {
   if (USE_MOCK) return withAuthRetry(() => mockModeration.hideComment(requireUser(), id, hidden));
